@@ -9,15 +9,14 @@ permissions:
   contents: read
 
 jobs:
-  build: 
+  build:
     runs-on: ubuntu-latest
-    steps: 
+    steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with: 
+        with:
           node-version: 26
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm run build
-
-
