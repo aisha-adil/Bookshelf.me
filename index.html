@@ -9,10 +9,71 @@
       content="The books Aisha has read, and what she thinks of them"
     />
     <title>bookshelf.me · Aisha Adil</title>
+    <link rel="canonical" href="https://bookshelf-ash.vercel.app/" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#14100c" />
+
+    <!-- Open Graph: the preview card on WhatsApp, LinkedIn, Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bookshelf" />
+    <meta property="og:title" content="Bookshelf · Ash" />
+    <meta
+      property="og:description"
+      content="The books Ash has read, and what she thinks of them"
+    />
+    <meta property="og:url" content="https://bookshelf-ash.vercel.app/" />
+    <meta
+      property="og:image"
+      content="https://bookshelf-ash.vercel.app/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Bookshelf by Ash, on a dark lamp-lit background"
+    />
+
+    <!-- X (Twitter) reads its own tags, then falls back to Open Graph -->
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <main>
-      <div class="lamp" aria-hidden="true"></div>
+      <div class="lantern" aria-hidden="true">
+        <div class="lamp"></div>
+        <svg
+          viewBox="0 0 60 120"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="30" cy="6" r="4" stroke-width="1.5" />
+          <path
+            d="M22 18h16l-3-8h-10z"
+            fill="currentColor"
+            fill-opacity="0.25"
+            stroke-width="1.5"
+          />
+          <path
+            d="M30 18C2 40 2 80 30 102C58 80 58 40 30 18z"
+            fill="#ffd9a0"
+            fill-opacity="0.06"
+            stroke-width="1.5"
+          />
+          <path
+            d="M30 22C14 42 14 78 30 98M30 22C46 42 46 78 30 98"
+            stroke-opacity="0.35"
+            stroke-width="0.8"
+          />
+          <path
+            d="M24 102h12l-2 6h-8z"
+            fill="currentColor"
+            fill-opacity="0.25"
+            stroke-width="1.5"
+          />
+          <path d="M30 108v6" stroke-width="1.5" />
+        </svg>
+      </div>
       <p class="tag">Coming Soon</p>
       <h1>Bookshelf</h1>
       <p class="lead">The books I've read, and what they say about me🤫</p>
