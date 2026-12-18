@@ -23,7 +23,7 @@ body {
     var(--bg) 60%
   );
   color: var(--paper);
-  font-family: Georgia, 'Palatino Linotype', serif;
+  font-family: 'IM Fell English', Georgia, serif;
   text-align: center;
 }
 
@@ -88,6 +88,8 @@ body {
 }
 
 h1 {
+  font-family: 'Monsieur La Doulaise', Georgia, serif;
+  font-weight: 400;
   font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: normal;
   letter-spacing: 0.02em;
@@ -120,4 +122,19 @@ footer {
   .lamp {
     animation: none;
   }
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+footer {
+  z-index: 1;
 }
