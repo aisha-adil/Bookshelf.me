@@ -89,7 +89,6 @@ body {
 
 h1 {
   font-family: 'Monsieur La Doulaise', Georgia, serif;
-  font-weight: 400;
   font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: normal;
   letter-spacing: 0.02em;
@@ -137,4 +136,18 @@ main {
 
 footer {
   z-index: 1;
+}
+
+/* Vignette: darker corners, like an old photograph */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
 }
