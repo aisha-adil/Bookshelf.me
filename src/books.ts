@@ -1,6 +1,9 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import data from './books.json'
+// The ratings live in their own file (ratings.ts) so the About page can
+// use them without loading all of Three.js
+import { type Rating, RATING_LABELS } from './ratings'
 import { titledSpine } from './textures'
 
 /*
@@ -10,25 +13,6 @@ import { titledSpine } from './textures'
  * thick volume with its title in gold on the spine, plus an invisible,
  * slightly bigger box around it that the mouse can hit easily.
  */
-
-/*
- * The six ratings, as short keys. In books.json you write the key, e.g.
- * "rating": "worth". A "union type" (A | B | C) means the value must be
- * exactly one of these strings; TypeScript flags a typo like "wroth".
- */
-export type Rating =
-  'dont-touch' | 'hours' | 'read' | 'worth' | 'best' | 'speechless'
-
-// What each key shows as on the review card. Record<Rating, string> = an
-// object with one string for EVERY rating key; leave one out and tsc fails.
-export const RATING_LABELS: Record<Rating, string> = {
-  'dont-touch': "Don't touch it",
-  hours: "Hours I'll never get back",
-  read: 'Read it',
-  worth: 'Worth reading',
-  best: 'Best read of your life',
-  speechless: 'Speechless',
-}
 
 /*
  * The shape of one entry in books.json. An "interface" describes an

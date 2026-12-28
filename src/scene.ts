@@ -6,6 +6,7 @@ import { type Book, books } from './books'
 import { createBookcase, tileUVs } from './bookcase'
 import { createCurtain, createRod } from './curtain'
 import { createLamp } from './lamp'
+import { createCard } from './card'
 import { enableBookPicking } from './picking'
 import { createScroll } from './scroll'
 import { woodTexture, filigreeBand } from './textures'
@@ -175,10 +176,13 @@ function createPillar(height: number, topY: number) {
     silver,
   ])
   plaque.position.set(0, 0.13, front + 0.06)
+  // Clicking the plaque opens the About page (picking.ts reads these)
+  plaque.userData = { href: '/about/', label: 'About Ash' }
   pillar.add(plaque)
 
   return {
     pillar,
+    plaque,
     // the end of the bracket arm, where the lantern hangs
     lampAt: new THREE.Vector3(0, lampHeight, front + 0.58),
   }
@@ -402,7 +406,7 @@ export function startScene(canvas: HTMLCanvasElement) {
   }
 
   // { pillar, lampAt } unpacks the two things createPillar returns
-  const { pillar, lampAt } = createPillar(springY, topY)
+  const { pillar, plaque, lampAt } = createPillar(springY, topY)
   pillar.position.y = FLOOR
   scene.add(pillar)
 
@@ -448,11 +452,32 @@ export function startScene(canvas: HTMLCanvasElement) {
   // out instead of gliding. Hover and click still work.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  // Clicking a book. For now it just comes out and stays out;
-  // Lesson 13 replaces this with the review card.
-  const updateBooks = enableBookPicking(camera, clickable, (book) => {
-    document.title = `${book.title} · Bookshelf` // a visible sign the click worked
-  })
+  // Clicking a book opens its review card, flying out from the book.
+  const showCard = createCard()
+  const picking = enableBookPicking(
+    camera,
+    clickable,
+    [plaque],
+    (book, group) => {
+      // Where is the book on screen? Take its 3D position in the room
+      // (getWorldPosition adds up its own, its bookcase's... positions),
+      // lift it to the middle of the book, then project() runs it through
+      // the camera, turning it into the -1..1 screen box (the reverse of
+      // what the Raycaster does). Finally -1..1 back to pixels.
+      const at = group.getWorldPosition(new THREE.Vector3())
+      at.y += 0.45
+      at.project(camera)
+      showCard(book, {
+        x: ((at.x + 1) / 2) * window.innerWidth,
+        y: ((1 - at.y) / 2) * window.innerHeight,
+      })
+    },
+  )
+  // When the card closes (×, Esc or a click outside), the book goes back.
+  // 'close' is an event every <dialog> fires when it closes.
+  document
+    .querySelector('dialog.review')!
+    .addEventListener('close', picking.putBack)
 
   // Parallax: the camera drifts slightly with the mouse, which makes the
   // room feel 3D. target is where the camera wants to be.
@@ -480,7 +505,7 @@ export function startScene(canvas: HTMLCanvasElement) {
     camera.position.x += (target.x - camera.position.x) * 0.05
     camera.position.y += (EYE.y + target.y - camera.position.y) * 0.05
     camera.lookAt(EYE.x, EYE.y, 0) // keep looking at the middle of the wall
-    updateBooks(still) // hover test + slide the books
+    picking.update(still) // hover test + slide the books
     renderer.render(scene, camera) // draw one frame
   })
 }

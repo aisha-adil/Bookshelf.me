@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Every page gets its own title, description and canonical address,
+         so Google treats it as a page of its own -->
+    <title>About · Bookshelf · Ash</title>
+    <meta
+      name="description"
+      content="Who's behind the Bookshelf, what she reads, and how she rates it"
+    />
+    <link rel="canonical" href="https://bookshelf-ash.vercel.app/about/" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#14100c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bookshelf" />
+    <meta property="og:title" content="About · Bookshelf · Ash" />
+    <meta
+      property="og:description"
+      content="Who's behind the Bookshelf, what she reads, and how she rates it"
+    />
+    <meta property="og:url" content="https://bookshelf-ash.vercel.app/about/" />
+    <meta
+      property="og:image"
+      content="https://bookshelf-ash.vercel.app/og-image.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="page">
+    <main class="about">
+      <h1>Ash</h1>
+
+      <!-- DRAFT: rewrite these two paragraphs in your own words -->
+      <section>
+        <h2>The reader</h2>
+        <p>
+          I read the dark and the old: vampires and the people who hunt them,
+          romances that should come with a warning, thrillers that keep me up,
+          and classics that earned their place.
+        </p>
+        <p>
+          This shelf is every book I've finished and what I honestly thought of
+          it. No stars, no scores. Just a take and a seal.
+        </p>
+      </section>
+
+      <section>
+        <h2>How I rate what I read</h2>
+        <!-- about.ts fills this list from the same data the cards use,
+             so the two can never disagree -->
+        <ul class="ratings" id="ratings"></ul>
+      </section>
+
+      <p class="back"><a href="/">Back to the shelves</a></p>
+    </main>
+    <script type="module" src="/src/about.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,74 @@
+/* The About page: one centred column of text on the dark background */
+
+/* style.css centres the home page in a grid. A normal page scrolls from
+   the top instead, so .page puts things back to normal flow. */
+body.page {
+  display: block;
+  padding: 4rem 1.5rem;
+  /* fixed = the glow stays put while the page scrolls, instead of
+     ending where the first screen ends */
+  background-attachment: fixed;
+}
+
+.about {
+  max-width: 34rem;
+  margin: 0 auto;
+  text-align: left;
+  line-height: 1.7;
+  font-size: 1.1rem;
+}
+
+.about h1 {
+  margin-bottom: 2rem;
+  font:
+    normal 5rem/1 'Monsieur La Doulaise',
+    Georgia,
+    serif;
+  text-align: center;
+}
+
+.about h2 {
+  margin: 2.5rem 0 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid #5a4a36;
+  color: var(--brass);
+  font-weight: normal;
+  font-size: 1.4rem;
+}
+
+.about p + p {
+  margin-top: 1rem; /* space between paragraphs that follow each other */
+}
+
+/* The ratings: a seal next to its name and meaning */
+.ratings {
+  padding: 0;
+  list-style: none;
+}
+.ratings li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 0;
+}
+.ratings .seal {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  transform: rotate(-6deg);
+}
+.ratings h3 {
+  font-weight: normal;
+  font-size: 1.15rem;
+}
+.ratings p {
+  color: var(--muted);
+}
+
+.about a {
+  color: var(--brass);
+}
+.back {
+  margin-top: 3rem;
+  text-align: center;
+}

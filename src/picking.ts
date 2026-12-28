@@ -17,17 +17,23 @@ const HOVER_OUT = 0.12 // how far a hovered book slides towards you (12 cm)
 const OPEN_OUT = 0.3 // how far a clicked book comes out
 
 /**
- * Makes the reviewed books hoverable and clickable.
+ * Makes the reviewed books (and links, like the Ash plaque) hoverable
+ * and clickable.
  * books: the Groups made by createReviewedBook.
- * onOpen: what to do when one is clicked (Lesson 13: show the review card).
- * Returns an update(instant) function for the animation loop to call
- * every frame. instant = true jumps books straight to place (for people
- * who asked their system for reduced motion).
+ * links: objects to treat like web links. Each one's userData holds
+ *   href (where to go) and label (what the hover label says).
+ * onOpen: what to do when a book is clicked (show its review card).
+ * Returns two functions:
+ *   update(instant): for the animation loop to call every frame.
+ *     instant = true jumps books straight to place (for people who asked
+ *     their system for reduced motion).
+ *   putBack(): slides the open book back onto its shelf.
  */
 export function enableBookPicking(
   camera: THREE.Camera,
   books: THREE.Group[],
-  onOpen: (book: Book) => void,
+  links: THREE.Object3D[],
+  onOpen: (book: Book, group: THREE.Group) => void,
 ) {
   const raycaster = new THREE.Raycaster()
   // The pointer in "normalised device coordinates": the screen as a box
@@ -35,8 +41,12 @@ export function enableBookPicking(
   // what setFromCamera expects. Starts far off-screen = pointing at nothing.
   const pointer = new THREE.Vector2(10, 10)
   // The rays only need to test the invisible hit boxes, not the books
-  const hitBoxes = books.map((g) => g.userData.hitBox as THREE.Mesh)
-  let hovered: THREE.Group | null = null // "|" = it can also be nothing
+  // [...a, ...b] = one new array with everything from a, then from b
+  const targets = [
+    ...books.map((g) => g.userData.hitBox as THREE.Mesh),
+    ...links,
+  ]
+  let hovered: THREE.Object3D | null = null // "|" = it can also be nothing
   let opened: THREE.Group | null = null
 
   // A small label that follows the pointer with the book's title. It's
@@ -59,10 +69,17 @@ export function enableBookPicking(
   // Pointer left the window: hover nothing
   document.addEventListener('pointerleave', () => pointer.set(10, 10))
 
+  // While a pop-up (the review card) is open, the room ignores the mouse.
+  // 'dialog[open]' is a CSS selector: a <dialog> that's currently open.
+  const busy = () => document.querySelector('dialog[open]') !== null
+
   window.addEventListener('click', () => {
-    if (hovered) {
-      opened = hovered
-      onOpen(hovered.userData.book)
+    if (busy()) return
+    if (hovered?.userData.href) {
+      location.href = hovered.userData.href // go to that page, like a link
+    } else if (hovered) {
+      opened = hovered as THREE.Group
+      onOpen(hovered.userData.book, opened)
     } else {
       opened = null // click on anything else puts the book back
     }
@@ -71,19 +88,30 @@ export function enableBookPicking(
     if (e.key === 'Escape') opened = null
   })
 
-  return function update(instant: boolean) {
+  /** Puts the open book back on the shelf (called when the card closes) */
+  function putBack() {
+    opened = null
+  }
+
+  function update(instant: boolean) {
     raycaster.setFromCamera(pointer, camera) // aim the ray
     // intersectObjects(list, false): test only these objects, not their
     // children. Returns hits sorted nearest first; [0] is the nearest.
-    const hit = raycaster.intersectObjects(hitBoxes, false)[0]
+    // With the card open we pretend nothing is under the pointer.
+    const hit = busy()
+      ? undefined
+      : raycaster.intersectObjects(targets, false)[0]
     // ?. = "if hit exists, read .object; otherwise give undefined".
-    // ?? null turns undefined into null so the type matches.
-    const now = (hit?.object.userData.group as THREE.Group) ?? null
+    // A book's hit box points to its group; a link is hit directly.
+    // ?? = "if the left side is missing, use the right side".
+    const now = hit ? (hit.object.userData.group ?? hit.object) : null
     if (now !== hovered) {
       hovered = now
       // The hand cursor tells people "this can be clicked"
       document.body.style.cursor = hovered ? 'pointer' : ''
-      if (hovered) {
+      if (hovered?.userData.href) {
+        label.textContent = hovered.userData.label
+      } else if (hovered) {
         const book: Book = hovered.userData.book
         // textContent sets plain text (never HTML), so a title can't break the page
         label.textContent = `${book.title} · ${book.author}`
@@ -102,4 +130,6 @@ export function enableBookPicking(
       g.userData.mesh.position.z = g.userData.slide
     }
   }
+
+  return { update, putBack }
 }
