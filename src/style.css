@@ -75,7 +75,7 @@ body {
 } */
 
 /* Etched metal tag, like the category tags on the shelves will be */
-.tag {
+/* .tag {
   display: inline-block;
   margin-bottom: 1.5rem;
   padding: 0.3rem 0.9rem;
@@ -114,7 +114,7 @@ footer {
   right: 0;
   color: var(--muted);
   font-size: 0.85rem;
-}
+} */
 
 /* Respect people who turn off animations in their OS */
 /* @media (prefers-reduced-motion: reduce) {
@@ -134,9 +134,9 @@ main {
   z-index: 1;
 }
 
-footer {
+/* footer {
   z-index: 1;
-}
+} */
 
 /* Vignette: darker corners, like an old photograph */
 body::after {
@@ -166,4 +166,16 @@ body::after {
   font-size: 0.9rem;
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* Hidden from the eye, still read by Google and screen readers.
+   It's squeezed to 1 pixel and clipped, instead of display: none,
+   which would hide it from them too. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
