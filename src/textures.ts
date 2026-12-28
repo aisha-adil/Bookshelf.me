@@ -193,3 +193,72 @@ export function rosetteTexture(): THREE.Texture {
   ctx.fill()
   return new THREE.CanvasTexture(canvas)
 }
+
+export function titledSpine(color: string, title: string, author: string) {
+  const W = 128 // canvas width = the spine's width
+  const H = 480 // height: same proportions as a 24 cm × 90 cm spine
+  const { canvas, ctx } = makeCanvas(W, H)
+  const texture = toTexture(canvas)
+  const gold = '#c9a36a'
+  const font = (px: number) => `${px}px "IM Fell English", Georgia, serif`
+
+  function paint() {
+    ctx.fillStyle = color
+    ctx.fillRect(0, 0, W, H)
+    // Same speckled leather grain as the filler spines
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle =
+        Math.random() > 0.5 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.05)'
+      ctx.fillRect(Math.random() * W, Math.random() * H, 2, 2)
+    }
+    // Raised bands: a thick gold line with a thin one either side
+    ctx.fillStyle = gold
+    for (const y of [34, H - 92]) {
+      ctx.fillRect(0, y, W, 6)
+      ctx.fillRect(0, y - 8, W, 2)
+      ctx.fillRect(0, y + 12, W, 2)
+    }
+
+    // The title, turned on its side. A canvas draws text left to right,
+    // so we turn the whole canvas a quarter turn first:
+    //   save()      remember the current position and angle
+    //   translate() move the pen's origin to the spine's middle
+    //   rotate()    turn by 90° (Math.PI / 2 radians), clockwise
+    //   restore()   go back to the remembered state afterwards
+    const room = H - 92 - 34 - 50 // free length between the bands
+    let size = 64
+    ctx.font = font(size)
+    // measureText tells us how long the text comes out. Shrink the font
+    // until the title fits between the bands and across the spine.
+    while (size > 18 && ctx.measureText(title).width > room) {
+      size -= 2
+      ctx.font = font(size)
+    }
+    ctx.save()
+    ctx.translate(W / 2, 34 + 25 + room / 2)
+    ctx.rotate(Math.PI / 2)
+    ctx.fillStyle = gold
+    ctx.textAlign = 'center' // x is the middle of the text
+    ctx.textBaseline = 'middle' // y is the middle of the text
+    // shadow = a soft dark copy behind the text, so it looks pressed in
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'
+    ctx.shadowBlur = 3
+    ctx.fillText(title, 0, 0)
+    ctx.restore() // undoes the translate, rotate AND the shadow
+
+    // Surname across the bottom panel, small capitals
+    const surname = author.split(' ').pop() ?? author // last word of the name
+    ctx.font = font(22)
+    ctx.fillStyle = gold
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(surname.toUpperCase(), W / 2, H - 46, W - 16) // last number = max width
+    texture.needsUpdate = true // "the picture changed, send it to the GPU again"
+  }
+
+  paint()
+  // document.fonts.load() returns a Promise: a value that arrives later.
+  // .then(paint) = "when the font has arrived, run paint again".
+  document.fonts.load(font(40)).then(paint)
+  return texture
+}

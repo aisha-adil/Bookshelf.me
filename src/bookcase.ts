@@ -13,6 +13,7 @@ import {
   spineTexture,
   woodTexture,
 } from './textures'
+import { type Book, createReviewedBook, REVIEWED_WIDTH } from './books'
 
 // Leather colours for the book spines (oxblood, forest, navy, tan, plum,
 // black), written as hex colour codes like in CSS
@@ -262,20 +263,54 @@ function createBook(width: number, height: number): THREE.Mesh {
  * Lines books up along one shelf from left to right, sometimes ending with
  * a leaning one. left/right: where the shelf's free space starts and ends
  * (x). y: the height of the shelf surface.
+ * reviewed: your reviewed books for this shelf (can be empty). They're
+ * spread out evenly along it, with filler books in between, and each one
+ * is also pushed into `found` so the scene can make it clickable.
+ * maxHeight: the tallest book that fits under the shelf above.
  */
 function fillShelf(
   parent: THREE.Group,
   left: number,
   right: number,
   y: number,
+  reviewed: Book[] = [], // "= []" is the default when the caller leaves it out
+  found: THREE.Group[] = [],
+  maxHeight = 0.95,
 ) {
   let x = left // where the next book starts ("let" because it changes)
   // stop a random distance short of the end, so shelves aren't all full
   const stopAt = right - between(0, 0.5)
+  // Where each reviewed book should start. With 2 books on a shelf they
+  // go at 1/3 and 2/3 of the way along; with 1, in the middle.
+  // .map() makes a new array by running the function on every item;
+  // (_, i) means "ignore the item itself, I only need its position i".
+  const span = right - left - REVIEWED_WIDTH
+  const targets = reviewed.map(
+    (_, i) => left + (span * (i + 1)) / (reviewed.length + 1),
+  )
+  let next = 0 // which reviewed book comes next
   while (true) {
+    // Reached the spot for the next reviewed book? Place it instead of a filler.
+    if (next < reviewed.length && x >= targets[next]) {
+      const height = maxHeight // as tall as the space allows
+      const big = createReviewedBook(reviewed[next], height, DEPTH * 0.75)
+      big.position.set(x + REVIEWED_WIDTH / 2, y, 0.02)
+      parent.add(big)
+      found.push(big)
+      x += REVIEWED_WIDTH + 0.006
+      next++
+      continue // back to the top of the loop
+    }
     const width = between(0.06, 0.13) // 6 to 13 cm thick
-    const height = between(0.65, 0.95)
-    if (x + width > stopAt) break // no room for this book: leave the loop
+    // Math.min picks the smaller number, so no book pokes into the shelf above
+    const height = Math.min(between(0.65, 0.95), maxHeight)
+    // no room for this book: leave the loop, unless a reviewed book is
+    // still waiting (they always get a place)
+    if (x + width > stopAt && next >= reviewed.length) break
+    if (next < reviewed.length && x + width > targets[next]) {
+      x = targets[next] // skip the small gap left before the reviewed book
+      continue
+    }
     const book = createBook(width, height)
     // position is the book's CENTRE, so add half its width and height.
     // A small random z pushes some books in or out, like real shelves.
@@ -285,7 +320,7 @@ function fillShelf(
   }
   // If there's a big enough gap left, lean one book into it
   if (right - x > 0.25) {
-    const height = between(0.65, 0.8)
+    const height = Math.min(between(0.65, 0.8), maxHeight)
     const tilt = 0.35 // radians, about 20°
     const book = createBook(0.08, height)
     // rotation.z spins it in the wall's plane (around the axis pointing at
@@ -425,12 +460,16 @@ function createPinnacle(size: number, shaft: number, spire: number) {
  * it at y = floor stands it on the floor.
  * nicheBooks: whether the niche on top gets a few books (the other case
  * holds the scroll there instead).
+ * reviewed: your reviewed books, one list per shelf, bottom shelf first.
+ * The finished case keeps the clickable ones in userData.reviewed.
  */
 export function createBookcase(
   width: number,
   shelves: number,
   nicheBooks = true,
+  reviewed: Book[][] = [],
 ): THREE.Group {
+  const found: THREE.Group[] = [] // fillShelf adds each reviewed book here
   const group = new THREE.Group()
   const height = shelves * SHELF_GAP + T // total height of the shelf part
   const inner = width - POST * 2 // space between the posts
@@ -458,7 +497,24 @@ export function createBookcase(
     const y = 0.25 + i * SHELF_GAP // shelf i's surface (0.25 = plinth top)
     // the bottom shelf is the plinth itself, so only add planks for i > 0
     if (i > 0) piece(group, wood, [inner, T, DEPTH - T], [0, y, T / 2])
-    fillShelf(group, -inner / 2 + 0.02, inner / 2 - 0.02, y + T / 2)
+    // reviewed[i] ?? [] = this shelf's list, or an empty one if there's none
+    fillShelf(
+      group,
+      -inner / 2 + 0.02,
+      inner / 2 - 0.02,
+      y + T / 2,
+      reviewed[i] ?? [],
+      found,
+      // Space above this shelf: up to the underside of the next shelf, or
+      // for the top one, of the beam (at height - 0.1). Minus 3 cm of air,
+      // and never more than 95 cm.
+      Math.min(
+        0.95,
+        (i === shelves - 1 ? height - 0.1 : y + SHELF_GAP - T / 2) -
+          (y + T / 2) -
+          0.03,
+      ),
+    )
   }
 
   // ---- The Gothic top ----
@@ -610,5 +666,6 @@ export function createBookcase(
   group.userData.nicheY = base // where things in the niche rest
   group.userData.springY = base + SPRING // where the arches begin
   group.userData.topY = base + outerApex
+  group.userData.reviewed = found
   return group
 }

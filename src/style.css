@@ -151,3 +151,19 @@ body::after {
     rgba(0, 0, 0, 0.55) 100%
   );
 }
+
+/* The title that follows the pointer over a reviewed book.
+   position: fixed = placed against the window; picking.ts sets left/top.
+   pointer-events: none = clicks pass straight through it to the page. */
+.book-label {
+  position: fixed;
+  z-index: 2;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #8a919c;
+  border-radius: 2px;
+  background: rgba(20, 16, 12, 0.85);
+  color: var(--paper);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  pointer-events: none;
+}

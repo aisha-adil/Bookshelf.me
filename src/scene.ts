@@ -2,9 +2,11 @@ import * as THREE from 'three'
 // RoomEnvironment: a ready-made, invisible "room" that Three.js can use as
 // soft light coming from all around (see scene.environment below)
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { type Book, books } from './books'
 import { createBookcase, tileUVs } from './bookcase'
 import { createCurtain, createRod } from './curtain'
 import { createLamp } from './lamp'
+import { enableBookPicking } from './picking'
 import { createScroll } from './scroll'
 import { woodTexture, filigreeBand } from './textures'
 import { createWindow } from './window'
@@ -233,6 +235,38 @@ function moonlight(side: number, glass: THREE.Texture, scene: THREE.Scene) {
 }
 
 /**
+ * Decides which shelf each reviewed book goes on.
+ * Books are sorted by category, so a category stands together, then
+ * shelved in reading order: the left case top to bottom, then the right
+ * case top to bottom, like a real library. Inside a category they keep
+ * the order of books.json, so a series stays in order.
+ * Returns shelves[side][shelf] = the books for that shelf, with side
+ * 0 = left case, 1 = right case, and shelf 0 = the bottom one.
+ */
+function shelveBooks(list: Book[]) {
+  // [...list] copies the array, so sorting doesn't reorder the original.
+  // localeCompare compares two strings alphabetically ("Classics" < "Fantasy").
+  // sort() is "stable": books with the same category keep their order.
+  const sorted = [...list].sort((a, b) => a.category.localeCompare(b.category))
+  // [side, shelf] pairs in the order we fill them. Shelf 0 is the bottom,
+  // so counting down from SHELVES - 1 goes top to bottom.
+  const order: [number, number][] = []
+  for (const side of [0, 1])
+    for (let shelf = SHELVES - 1; shelf >= 0; shelf--) order.push([side, shelf])
+  // How many books each shelf takes: e.g. 25 books / 10 shelves = 3 per shelf
+  const perShelf = Math.ceil(sorted.length / order.length)
+  // Array.from({ length: n }, fn) = an array of n things made by fn
+  const shelves: Book[][][] = [0, 1].map(() =>
+    Array.from({ length: SHELVES }, () => []),
+  )
+  sorted.forEach((book, i) => {
+    const [side, shelf] = order[Math.floor(i / perShelf)]
+    shelves[side][shelf].push(book)
+  })
+  return shelves
+}
+
+/**
  * Builds the whole room on the page's <canvas> and keeps it drawing.
  * Called once, from main.ts.
  */
@@ -307,9 +341,18 @@ export function startScene(canvas: HTMLCanvasElement) {
   // its niche instead of books.
   let springY = 0
   let topY = 0
+  const shelved = shelveBooks(books)
+  const clickable: THREE.Group[] = [] // every reviewed book in the room
   for (const side of [-1, 1]) {
     // side > 0 is true for the right bookcase: only that one gets niche books
-    const bookcase = createBookcase(CASE_WIDTH, SHELVES, side > 0)
+    const bookcase = createBookcase(
+      CASE_WIDTH,
+      SHELVES,
+      side > 0,
+      shelved[side < 0 ? 0 : 1], // the left case gets list 0, the right list 1
+    )
+    // ... "spreads" an array: push(...a) adds each item, not the array itself
+    clickable.push(...bookcase.userData.reviewed)
     bookcase.position.set(side * (PILLAR_WIDTH / 2 + CASE_WIDTH / 2), FLOOR, 0)
     scene.add(bookcase)
     // read the heights bookcase.ts left in userData, for the pillar
@@ -400,16 +443,22 @@ export function startScene(canvas: HTMLCanvasElement) {
 
   // People who've asked their system for less motion get one still frame
   // and no animation. matchMedia checks a CSS media query from JavaScript.
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    renderer.render(scene, camera)
-    window.addEventListener('resize', () => renderer.render(scene, camera))
-    return // stop here: no animation loop
-  }
+  // People can ask their system to cut down on motion (an accessibility
+  // setting). Then: no drifting camera, no flicker, and hovered books jump
+  // out instead of gliding. Hover and click still work.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // Clicking a book. For now it just comes out and stays out;
+  // Lesson 13 replaces this with the review card.
+  const updateBooks = enableBookPicking(camera, clickable, (book) => {
+    document.title = `${book.title} · Bookshelf` // a visible sign the click worked
+  })
 
   // Parallax: the camera drifts slightly with the mouse, which makes the
   // room feel 3D. target is where the camera wants to be.
   const target = { x: 0, y: 0 }
   window.addEventListener('pointermove', (e) => {
+    if (still) return // reduced motion: the camera stays put
     // mouse position as -0.5..0.5 across the window, scaled down to a small
     // movement (half a unit sideways, a quarter up and down)
     target.x = (e.clientX / window.innerWidth - 0.5) * 0.5
@@ -420,15 +469,18 @@ export function startScene(canvas: HTMLCanvasElement) {
   // (usually 60 times a second). time = milliseconds since the page opened.
   renderer.setAnimationLoop((time) => {
     const t = time / 1000 // in seconds
-    // flicker: two sine waves at different speeds added together, so the
-    // lamp brightness wobbles a little without an obvious rhythm
-    light.intensity =
-      LAMP_BRIGHTNESS + Math.sin(t * 2.1) * 0.6 + Math.sin(t * 5.3) * 0.3
+    if (!still) {
+      // flicker: two sine waves at different speeds added together, so the
+      // lamp brightness wobbles a little without an obvious rhythm
+      light.intensity =
+        LAMP_BRIGHTNESS + Math.sin(t * 2.1) * 0.6 + Math.sin(t * 5.3) * 0.3
+    }
     // Easing: each frame, move 5% of the remaining way towards the target.
     // Fast when far, slowing as it arrives, so the drift feels smooth.
     camera.position.x += (target.x - camera.position.x) * 0.05
     camera.position.y += (EYE.y + target.y - camera.position.y) * 0.05
     camera.lookAt(EYE.x, EYE.y, 0) // keep looking at the middle of the wall
+    updateBooks(still) // hover test + slide the books
     renderer.render(scene, camera) // draw one frame
   })
 }
