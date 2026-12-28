@@ -4,7 +4,7 @@ import data from './books.json'
 // The ratings live in their own file (ratings.ts) so the About page can
 // use them without loading all of Three.js
 import { type Rating, RATING_LABELS } from './ratings'
-import { titledSpine } from './textures'
+import { titledSpine } from '../room/textures'
 
 /*
  * THE BOOKS YOU'VE REVIEWED

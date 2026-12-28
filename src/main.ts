@@ -1,8 +1,8 @@
 // Entry point. Vite starts here and pulls in everything this file imports.
 // Importing a CSS file from JavaScript is a Vite feature: Vite adds the
 // styles to the page for us.
-import './style.css'
-import { startScene } from './scene'
+import './styles/style.css'
+import { startScene } from './room/scene'
 // Fontsource packages: importing them adds the font files to the site, so
 // the fonts load from our own server instead of Google's
 import '@fontsource/monsieur-la-doulaise'

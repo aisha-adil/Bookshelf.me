@@ -1,9 +1,9 @@
-import './style.css'
-import './about.css'
+import './styles/style.css'
+import './styles/about.css'
 import '@fontsource/monsieur-la-doulaise'
 import '@fontsource/im-fell-english'
-import { RATING_LABELS, RATING_MEANINGS, RATING_ORDER } from './ratings'
-import { sealSvg } from './seal'
+import { RATING_LABELS, RATING_MEANINGS, RATING_ORDER } from './books/ratings'
+import { sealSvg } from './books/seal'
 
 /*
  * THE ABOUT PAGE
