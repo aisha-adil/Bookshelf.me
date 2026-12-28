@@ -27,7 +27,7 @@ body {
   text-align: center;
 }
 
-/* The lamp: a small dot with two soft glows around it */
+/* The lamp: a small dot with two soft glows around it
 .lamp {
   width: 14px;
   height: 14px;
@@ -41,7 +41,7 @@ body {
 }
 
 /* The lantern: a brass frame drawn in SVG, with the glowing lamp inside */
-.lantern {
+/* .lantern {
   position: relative;
   width: 60px;
   height: 120px;
@@ -72,7 +72,7 @@ body {
   50% {
     opacity: 0.85;
   }
-}
+} */
 
 /* Etched metal tag, like the category tags on the shelves will be */
 .tag {
@@ -117,11 +117,11 @@ footer {
 }
 
 /* Respect people who turn off animations in their OS */
-@media (prefers-reduced-motion: reduce) {
+/* @media (prefers-reduced-motion: reduce) {
   .lamp {
     animation: none;
   }
-}
+} */
 
 #scene {
   position: fixed;
