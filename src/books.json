@@ -1,0 +1,436 @@
+[
+  {
+    "id": "the-secret-history",
+    "title": "The Secret History",
+    "author": "Donna Tartt",
+    "year": 1992,
+    "category": "Dark academia",
+    "rating": "best",
+    "leather": "#1c2640",
+    "take": "Sample entry. Replace this with your own take."
+  },
+  {
+    "id": "if-we-were-villains",
+    "title": "If We Were Villains",
+    "author": "M. L. Rio",
+    "year": 2017,
+    "category": "Dark academia",
+    "rating": "worth",
+    "leather": "#5a1a14",
+    "take": "Sample entry. Replace this with your own take."
+  },
+  {
+    "id": "jane-eyre",
+    "title": "Jane Eyre",
+    "author": "Charlotte Brontë",
+    "year": 1847,
+    "category": "Classics",
+    "rating": "speechless",
+    "leather": "#3d1f33",
+    "take": "Sample entry. Replace this with your own take."
+  },
+  {
+    "id": "the-name-of-the-wind",
+    "title": "The Name of the Wind",
+    "author": "Patrick Rothfuss",
+    "year": 2007,
+    "category": "Fantasy",
+    "rating": "read",
+    "leather": "#1f3a2a",
+    "take": "Sample entry. Replace this with your own take."
+  },
+  {
+    "id": "storm-and-fury",
+    "title": "Storm and Fury",
+    "author": "Jennifer L. Armentrout",
+    "year": 2019,
+    "category": "Paranormal fantasy",
+    "rating": "read",
+    "leather": "#1c2640",
+    "take": ""
+  },
+  {
+    "id": "rage-and-ruin",
+    "title": "Rage and Ruin",
+    "author": "Jennifer L. Armentrout",
+    "year": 2020,
+    "category": "Paranormal fantasy",
+    "rating": "read",
+    "leather": "#1c2640",
+    "take": ""
+  },
+  {
+    "id": "grace-and-glory",
+    "title": "Grace and Glory",
+    "author": "Jennifer L. Armentrout",
+    "year": 2021,
+    "category": "Paranormal fantasy",
+    "rating": "read",
+    "leather": "#1c2640",
+    "take": ""
+  },
+  {
+    "id": "here-be-sexist-vampires",
+    "title": "Here Be Sexist Vampires",
+    "author": "Suzanne Wright",
+    "year": 2012,
+    "category": "Paranormal romance",
+    "rating": "read",
+    "leather": "#3d1f33",
+    "take": ""
+  },
+  {
+    "id": "the-bite-that-binds",
+    "title": "The Bite That Binds",
+    "author": "Suzanne Wright",
+    "year": 2013,
+    "category": "Paranormal romance",
+    "rating": "read",
+    "leather": "#3d1f33",
+    "take": ""
+  },
+  {
+    "id": "taste-of-torment",
+    "title": "Taste of Torment",
+    "author": "Suzanne Wright",
+    "year": 2014,
+    "category": "Paranormal romance",
+    "rating": "read",
+    "leather": "#3d1f33",
+    "take": ""
+  },
+  {
+    "id": "consumed",
+    "title": "Consumed",
+    "author": "Suzanne Wright",
+    "year": 2014,
+    "category": "Paranormal romance",
+    "rating": "read",
+    "leather": "#3d1f33",
+    "take": ""
+  },
+  {
+    "id": "fractured",
+    "title": "Fractured",
+    "author": "Suzanne Wright",
+    "year": 2015,
+    "category": "Paranormal romance",
+    "rating": "read",
+    "leather": "#3d1f33",
+    "take": ""
+  },
+  {
+    "id": "captivated",
+    "title": "Captivated",
+    "author": "Suzanne Wright",
+    "year": 2021,
+    "category": "Paranormal romance",
+    "rating": "read",
+    "leather": "#3d1f33",
+    "take": ""
+  },
+  {
+    "id": "touch-of-rapture",
+    "title": "Touch of Rapture",
+    "author": "Suzanne Wright",
+    "year": 2021,
+    "category": "Paranormal romance",
+    "rating": "read",
+    "leather": "#3d1f33",
+    "take": ""
+  },
+  {
+    "id": "king-of-scars",
+    "title": "King of Scars",
+    "author": "Leigh Bardugo",
+    "year": 2019,
+    "category": "Fantasy",
+    "rating": "read",
+    "leather": "#1f3a2a",
+    "take": ""
+  },
+  {
+    "id": "rule-of-wolves",
+    "title": "Rule of Wolves",
+    "author": "Leigh Bardugo",
+    "year": 2021,
+    "category": "Fantasy",
+    "rating": "read",
+    "leather": "#1f3a2a",
+    "take": ""
+  },
+  {
+    "id": "guilty-pleasures",
+    "title": "Guilty Pleasures",
+    "author": "Laurell K. Hamilton",
+    "year": 1993,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "the-laughing-corpse",
+    "title": "The Laughing Corpse",
+    "author": "Laurell K. Hamilton",
+    "year": 1994,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "circus-of-the-damned",
+    "title": "Circus of the Damned",
+    "author": "Laurell K. Hamilton",
+    "year": 1995,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "the-lunatic-cafe",
+    "title": "The Lunatic Cafe",
+    "author": "Laurell K. Hamilton",
+    "year": 1996,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "bloody-bones",
+    "title": "Bloody Bones",
+    "author": "Laurell K. Hamilton",
+    "year": 1996,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "the-killing-dance",
+    "title": "The Killing Dance",
+    "author": "Laurell K. Hamilton",
+    "year": 1997,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "burnt-offerings",
+    "title": "Burnt Offerings",
+    "author": "Laurell K. Hamilton",
+    "year": 1998,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "blue-moon",
+    "title": "Blue Moon",
+    "author": "Laurell K. Hamilton",
+    "year": 1998,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "obsidian-butterfly",
+    "title": "Obsidian Butterfly",
+    "author": "Laurell K. Hamilton",
+    "year": 2000,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "narcissus-in-chains",
+    "title": "Narcissus in Chains",
+    "author": "Laurell K. Hamilton",
+    "year": 2001,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "cerulean-sins",
+    "title": "Cerulean Sins",
+    "author": "Laurell K. Hamilton",
+    "year": 2003,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "incubus-dreams",
+    "title": "Incubus Dreams",
+    "author": "Laurell K. Hamilton",
+    "year": 2004,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "micah",
+    "title": "Micah",
+    "author": "Laurell K. Hamilton",
+    "year": 2006,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "danse-macabre",
+    "title": "Danse Macabre",
+    "author": "Laurell K. Hamilton",
+    "year": 2006,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "the-harlequin",
+    "title": "The Harlequin",
+    "author": "Laurell K. Hamilton",
+    "year": 2007,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "blood-noir",
+    "title": "Blood Noir",
+    "author": "Laurell K. Hamilton",
+    "year": 2008,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "skin-trade",
+    "title": "Skin Trade",
+    "author": "Laurell K. Hamilton",
+    "year": 2009,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "flirt",
+    "title": "Flirt",
+    "author": "Laurell K. Hamilton",
+    "year": 2010,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "bullet",
+    "title": "Bullet",
+    "author": "Laurell K. Hamilton",
+    "year": 2010,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "hit-list",
+    "title": "Hit List",
+    "author": "Laurell K. Hamilton",
+    "year": 2011,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "kiss-the-dead",
+    "title": "Kiss the Dead",
+    "author": "Laurell K. Hamilton",
+    "year": 2012,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "affliction",
+    "title": "Affliction",
+    "author": "Laurell K. Hamilton",
+    "year": 2013,
+    "category": "Urban fantasy",
+    "rating": "read",
+    "leather": "#5a1a14",
+    "take": ""
+  },
+  {
+    "id": "mud-vein",
+    "title": "Mud Vein",
+    "author": "Tarryn Fisher",
+    "year": 2014,
+    "category": "Dark romance",
+    "rating": "read",
+    "take": ""
+  },
+  {
+    "id": "the-silent-patient",
+    "title": "The Silent Patient",
+    "author": "Alex Michaelides",
+    "year": 2019,
+    "category": "Thriller",
+    "rating": "read",
+    "take": ""
+  },
+  {
+    "id": "pride-and-prejudice",
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "year": 1813,
+    "category": "Classics",
+    "rating": "read",
+    "take": ""
+  },
+  {
+    "id": "david-copperfield",
+    "title": "David Copperfield",
+    "author": "Charles Dickens",
+    "year": 1850,
+    "category": "Classics",
+    "rating": "read",
+    "take": ""
+  },
+  {
+    "id": "the-book-thief",
+    "title": "The Book Thief",
+    "author": "Markus Zusak",
+    "year": 2005,
+    "category": "Historical fiction",
+    "rating": "read",
+    "take": ""
+  },
+  {
+    "id": "a-good-girls-guide-to-murder",
+    "title": "A Good Girl's Guide to Murder",
+    "author": "Holly Jackson",
+    "year": 2019,
+    "category": "Mystery",
+    "rating": "read",
+    "take": ""
+  }
+]
