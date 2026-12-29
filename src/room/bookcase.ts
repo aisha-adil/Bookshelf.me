@@ -13,7 +13,8 @@ import {
   spineTexture,
   woodTexture,
 } from './textures'
-import { type Book, createReviewedBook, REVIEWED_WIDTH } from '../books/books'
+import { createReviewedBook, REVIEWED_WIDTH } from '../books/books'
+import type { Book } from '../books/library'
 
 // Leather colours for the book spines (oxblood, forest, navy, tan, plum,
 // black), written as hex colour codes like in CSS

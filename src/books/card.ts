@@ -1,4 +1,5 @@
-import type { Book } from './books'
+import { escape } from './escape'
+import type { Book } from './library'
 import { RATING_LABELS, RATING_MEANINGS, RATING_ORDER } from './ratings'
 import { sealSvg } from './seal'
 
@@ -91,16 +92,3 @@ export function createCard() {
 // The ink tick: one hand-drawn stroke. style.css animates it being drawn.
 const TICK =
   '<svg class="tick" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 14c3 2 5 5 6 8 4-9 9-15 15-20"/></svg>'
-
-/**
- * Turns the 5 characters that mean something in HTML into their safe
- * "entity" forms, so text is always shown as text.
- */
-function escape(text: string) {
-  return text
-    .replaceAll('&', '&amp;') // first, or it would re-escape the others
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-}

@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
     "@types/three": "^0.187.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
@@ -25,7 +26,6 @@
     "@fontsource/homemade-apple": "^6.0.0",
     "@fontsource/im-fell-english": "^5.3.1",
     "@fontsource/monsieur-la-doulaise": "^5.3.1",
-    "@fontsource/pinyon-script": "^5.3.1",
     "three": "^0.187.0"
   }
 }

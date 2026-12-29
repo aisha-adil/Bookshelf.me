@@ -1,49 +1,15 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import data from './books.json'
-// The ratings live in their own file (ratings.ts) so the About page can
-// use them without loading all of Three.js
-import { type Rating, RATING_LABELS } from './ratings'
+import type { Book } from './library'
 import { titledSpine } from '../room/textures'
 
 /*
  * THE BOOKS YOU'VE REVIEWED
- * books.json is the list you edit by hand: one { ... } per book. This file
- * reads that list, checks it, and builds the 3D book for each entry: a
- * thick volume with its title in gold on the spine, plus an invisible,
- * slightly bigger box around it that the mouse can hit easily.
+ * books.json is the list you edit by hand, and library.ts reads it. This
+ * file builds the 3D book for each entry: a thick volume with its title in
+ * gold on the spine, plus an invisible, slightly bigger box around it that
+ * the mouse can hit easily.
  */
-
-/*
- * The shape of one entry in books.json. An "interface" describes an
- * object's fields and their types. The ? after a name = optional.
- */
-export interface Book {
-  id: string // short, unique, lowercase-with-dashes. Becomes the page URL later.
-  title: string
-  author: string
-  year: number // year first published
-  category: string // e.g. "Dark academia". Books of a category stand together.
-  rating: Rating
-  take: string // your review text
-  leather?: string // spine colour as a hex code. Leave out for a random one.
-}
-
-/*
- * Vite lets us import a .json file directly: `data` is the parsed array.
- * TypeScript only sees plain strings in it, so "as Book[]" tells it to
- * treat the list as Books (it trusts us; the check below makes sure).
- */
-export const books = data as Book[]
-
-// Catch mistakes in books.json early, with a clear message in the console
-// (F12 in the browser) instead of a mystery later.
-for (const book of books) {
-  if (!(book.rating in RATING_LABELS))
-    console.warn(
-      `books.json: "${book.title}" has unknown rating "${book.rating}"`,
-    )
-}
 
 // Leathers for books without a "leather" colour (same set as the fillers)
 const LEATHER = ['#5a1a14', '#1f3a2a', '#1c2640', '#7a5230', '#3d1f33']

@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="The books Ash has read, and what she thinks of them"
+      content="A candlelit library of every book Ash has read. Pull one off the shelf for an honest take and a rating pressed in wax, from Don't touch it to Speechless."
     />
-    <title>Bookshelf · Ash</title>
+    <title>Bookshelf · Ash: honest takes on every book I've read</title>
     <link rel="canonical" href="https://bookshelf-ash.vercel.app/" />
     <meta
       name="google-site-verification"
@@ -29,13 +29,13 @@
     <meta property="og:url" content="https://bookshelf-ash.vercel.app/" />
     <meta
       property="og:image"
-      content="https://bookshelf-ash.vercel.app/og-image.png"
+      content="https://bookshelf-ash.vercel.app/og-card.jpg"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Bookshelf by Ash, on a dark lamp-lit background"
+      content="A leather book above the word Bookshelf, in a dark library with stained-glass windows"
     />
 
     <!-- X (Twitter) reads its own tags, then falls back to Open Graph -->
@@ -47,8 +47,47 @@
     <main class="visually-hidden">
       <h1>Bookshelf · Ash</h1>
       <p>The books I've read, and what they say about me🤫</p>
+      <button id="open-list" type="button">Read the book list</button>
       <a href="/about/">About Ash</a>
     </main>
+
+    <!-- Seen for a moment while the 3D room downloads -->
+    <p id="loading">Lighting the lantern…</p>
+
+    <!-- The unrolled scroll. Vite replaces the BOOK-LIST comment with every
+         book in books.json when it builds the page (see vite.config.ts).
+         roll = the paper still rolled up at each end, just for looks -->
+    <dialog id="book-list" aria-labelledby="list-title">
+      <div class="roll" aria-hidden="true"></div>
+      <div class="sheet">
+        <button class="close" type="button" aria-label="Close">×</button>
+        <div class="parchment" tabindex="-1" autofocus>
+          <h2 id="list-title">Every book I've read</h2>
+          <!-- BOOK-LIST -->
+        </div>
+      </div>
+      <div class="roll bottom" aria-hidden="true"></div>
+    </dialog>
+    <!-- A filter that makes the paper's edges uneven. feTurbulence draws
+         random cloudy noise; feDisplacementMap pushes each pixel of the
+         paper sideways by how bright the noise is there. scale = how far,
+         in pixels. style.css uses it by its id: filter: url(#worn) -->
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <filter id="worn" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.035"
+          numOctaves="4"
+          seed="7"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          scale="14"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+    </svg>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

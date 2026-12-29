@@ -2,7 +2,8 @@
 // Importing a CSS file from JavaScript is a Vite feature: Vite adds the
 // styles to the page for us.
 import './styles/style.css'
-import { startScene } from './room/scene'
+import { setUpBookList, showPlainList } from './books/book-list'
+import { createCard } from './books/card'
 // Fontsource packages: importing them adds the font files to the site, so
 // the fonts load from our own server instead of Google's
 import '@fontsource/monsieur-la-doulaise'
@@ -12,15 +13,39 @@ import '@fontsource/homemade-apple' // your handwriting font: takes + signature
 // ?render hides the page text, for clean screenshots of the room.
 // location.search is the "?..." part of the address; URLSearchParams
 // reads it, and .has('render') is true if ?render is there.
-// querySelectorAll finds every <main> and <footer>, and the hidden
+// querySelectorAll finds <main> and the loading line, and the hidden
 // attribute hides each one (like display: none).
 if (new URLSearchParams(location.search).has('render'))
   document
-    .querySelectorAll('main, footer')
+    .querySelectorAll('main, #loading')
     .forEach((el) => el.setAttribute('hidden', ''))
 
+// The card and the list are plain HTML, so they're ready straight away,
+// before (or without) the 3D room.
+const showCard = createCard()
+const openList = setUpBookList(showCard)
+
 // Find the <canvas id="scene"> in index.html. querySelector<HTMLCanvasElement>
-// tells TypeScript what kind of element to expect. It returns null if the
-// element isn't there, so we only start the scene if it was found.
-const canvas = document.querySelector<HTMLCanvasElement>('#scene')
-if (canvas) startScene(canvas)
+// tells TypeScript what kind of element to expect. The ! says "it's there".
+const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
+
+/*
+ * An import at the top of a file loads before anything runs. import() with
+ * brackets is different: it downloads the file only when this line is
+ * reached, and gives back a Promise ("I'll have it for you later"). Vite
+ * sees it and puts scene.ts, and all of Three.js, in a separate file. So
+ * the page appears first and the heavy part follows.
+ *   .then(...)    runs when the download has finished
+ *   .catch(...)   runs if anything failed: the download, or WebGL itself
+ *   .finally(...) runs either way
+ */
+import('./room/scene')
+  .then(({ startScene }) => {
+    startScene(canvas, showCard, openList)
+    canvas.classList.add('ready') // style.css fades the room in
+  })
+  .catch((error) => {
+    console.error('The 3D room could not start:', error)
+    showPlainList()
+  })
+  .finally(() => document.querySelector('#loading')!.remove())
