@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Book } from './books'
+import type { Book } from './library'
 
 /*
  * PICKING: which book is under the mouse?
@@ -19,9 +19,11 @@ const OPEN_OUT = 0.3 // how far a clicked book comes out
 /**
  * Makes the reviewed books (and links, like the Ash plaque) hoverable
  * and clickable.
+ * canvas: where the room is drawn, to measure the pointer against.
  * books: the Groups made by createReviewedBook.
- * links: objects to treat like web links. Each one's userData holds
- *   href (where to go) and label (what the hover label says).
+ * links: other clickable objects (the Ash plaque, the scroll). Each one's
+ *   userData holds run (a function: what a click does) and label (what the
+ *   hover label says).
  * onOpen: what to do when a book is clicked (show its review card).
  * Returns two functions:
  *   update(instant): for the animation loop to call every frame.
@@ -30,6 +32,7 @@ const OPEN_OUT = 0.3 // how far a clicked book comes out
  *   putBack(): slides the open book back onto its shelf.
  */
 export function enableBookPicking(
+  canvas: HTMLCanvasElement,
   camera: THREE.Camera,
   books: THREE.Group[],
   links: THREE.Object3D[],
@@ -48,6 +51,9 @@ export function enableBookPicking(
   ]
   let hovered: THREE.Object3D | null = null // "|" = it can also be nothing
   let opened: THREE.Group | null = null
+  // What the label and cursor are currently showing. Separate from hovered,
+  // because a click can change hovered before the next frame is drawn.
+  let shown: THREE.Object3D | null = null
 
   // A small label that follows the pointer with the book's title. It's
   // plain HTML laid over the canvas, styled in style.css (.book-label).
@@ -56,15 +62,20 @@ export function enableBookPicking(
   label.hidden = true
   document.body.append(label)
 
-  window.addEventListener('pointermove', (e) => {
-    // Pixels to -1..1: divide by the window size (0..1), double it (0..2),
+  /** Points the ray at the mouse or finger. Used by moves AND clicks. */
+  function aim(e: MouseEvent) {
+    // Pixels to -1..1: divide by the canvas size (0..1), double it (0..2),
     // shift down by 1 (-1..1). y is flipped: pixels count DOWN from the
     // top, but the -1..1 box counts UP.
-    pointer.x = (e.clientX / window.innerWidth) * 2 - 1
-    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1
+    pointer.x = (e.clientX / canvas.clientWidth) * 2 - 1
+    pointer.y = -(e.clientY / canvas.clientHeight) * 2 + 1
     // Keep the label just below-right of the pointer
     label.style.left = `${e.clientX + 16}px`
     label.style.top = `${e.clientY + 18}px`
+  }
+  // A moving finger is scrolling, not pointing, so only a mouse hovers
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'touch') aim(e)
   })
   // Pointer left the window: hover nothing
   document.addEventListener('pointerleave', () => pointer.set(10, 10))
@@ -73,16 +84,39 @@ export function enableBookPicking(
   // 'dialog[open]' is a CSS selector: a <dialog> that's currently open.
   const busy = () => document.querySelector('dialog[open]') !== null
 
-  window.addEventListener('click', () => {
+  /** What's under the pointer right now: a book's Group, a link, or null */
+  function pick(): THREE.Object3D | null {
+    raycaster.setFromCamera(pointer, camera) // aim the ray
+    // intersectObjects(list, false): test only these objects, not their
+    // children. Returns hits sorted nearest first; [0] is the nearest.
+    // With a pop-up open we pretend nothing is under the pointer.
+    const hit = busy()
+      ? undefined
+      : raycaster.intersectObjects(targets, false)[0]
+    // ?. = "if hit exists, read .object; otherwise give undefined".
+    // A book's hit box points to its group; a link is hit directly.
+    // ?? = "if the left side is missing, use the right side".
+    return hit ? (hit.object.userData.group ?? hit.object) : null
+  }
+
+  window.addEventListener('click', (e) => {
     if (busy()) return
-    if (hovered?.userData.href) {
-      location.href = hovered.userData.href // go to that page, like a link
+    // A mouse always moves onto a book before clicking it. A finger doesn't:
+    // it lands straight on it, with no pointermove first. So a click aims
+    // and picks for itself instead of trusting the last hover.
+    aim(e)
+    hovered = pick()
+    if (hovered?.userData.run) {
+      hovered.userData.run() // a link: do whatever it was given to do
     } else if (hovered) {
       opened = hovered as THREE.Group
       onOpen(hovered.userData.book, opened)
     } else {
       opened = null // click on anything else puts the book back
     }
+    // After a tap there's no finger left on the screen, so point at nothing
+    // again. Otherwise the book would stay "hovered" once its card closes.
+    if ((e as PointerEvent).pointerType === 'touch') pointer.set(10, 10)
   })
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') opened = null
@@ -94,22 +128,13 @@ export function enableBookPicking(
   }
 
   function update(instant: boolean) {
-    raycaster.setFromCamera(pointer, camera) // aim the ray
-    // intersectObjects(list, false): test only these objects, not their
-    // children. Returns hits sorted nearest first; [0] is the nearest.
-    // With the card open we pretend nothing is under the pointer.
-    const hit = busy()
-      ? undefined
-      : raycaster.intersectObjects(targets, false)[0]
-    // ?. = "if hit exists, read .object; otherwise give undefined".
-    // A book's hit box points to its group; a link is hit directly.
-    // ?? = "if the left side is missing, use the right side".
-    const now = hit ? (hit.object.userData.group ?? hit.object) : null
-    if (now !== hovered) {
+    const now = pick()
+    if (now !== shown) {
+      shown = now
       hovered = now
       // The hand cursor tells people "this can be clicked"
       document.body.style.cursor = hovered ? 'pointer' : ''
-      if (hovered?.userData.href) {
+      if (hovered?.userData.run) {
         label.textContent = hovered.userData.label
       } else if (hovered) {
         const book: Book = hovered.userData.book

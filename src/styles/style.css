@@ -27,116 +27,29 @@ body {
   text-align: center;
 }
 
-/* The lamp: a small dot with two soft glows around it
-.lamp {
-  width: 14px;
-  height: 14px;
-  margin: 0 auto 3rem;
-  border-radius: 50%;
-  background: #ffd9a0;
-  box-shadow:
-    0 0 40px 20px rgba(255, 190, 110, 0.35),
-    0 0 120px 60px rgba(255, 170, 80, 0.15);
-  animation: flicker 4s ease-in-out infinite;
-}
-
-/* The lantern: a brass frame drawn in SVG, with the glowing lamp inside */
-/* .lantern {
-  position: relative;
-  width: 60px;
-  height: 120px;
-  margin: 0 auto 2.5rem;
-  color: var(--brass);
-}
-
-.lantern svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.lantern .lamp {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  margin: 0;
-  translate: -50% -50%;
-}
-
-@keyframes flicker {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.85;
-  }
-} */
-
-/* Etched metal tag, like the category tags on the shelves will be */
-/* .tag {
-  display: inline-block;
-  margin-bottom: 1.5rem;
-  padding: 0.3rem 0.9rem;
-  border: 1px solid var(--brass);
-  border-radius: 2px;
-  color: var(--brass);
-  font-size: 0.75rem;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-}
-
-h1 {
-  font-family: 'Monsieur La Doulaise', Georgia, serif;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  font-weight: normal;
-  letter-spacing: 0.02em;
-}
-
-.lead {
-  max-width: 32ch;
-  margin: 1rem auto 0;
-  color: var(--muted);
-  font-size: 1.15rem;
-  line-height: 1.6;
-}
-
-.date {
-  margin-top: 2.5rem;
-  color: var(--brass);
-}
-
-footer {
-  position: fixed;
-  bottom: 1.5rem;
-  left: 0;
-  right: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-} */
-
-/* Respect people who turn off animations in their OS */
-/* @media (prefers-reduced-motion: reduce) {
-  .lamp {
-    animation: none;
-  }
-} */
-
 #scene {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* lvh = 1% of the window's height with the phone's address bar hidden.
+     That bar slides away as you scroll; sizing for the bigger height means
+     the room doesn't jump or stretch each time it does. On a laptop, vh
+     and lvh are the same. */
+  height: 100lvh;
   z-index: 0;
+  /* Invisible until main.ts adds .ready, then it fades in */
+  opacity: 0;
+  transition: opacity 1.2s ease-out;
+}
+#scene.ready {
+  opacity: 1;
 }
 
 main {
   position: relative;
   z-index: 1;
 }
-
-/* footer {
-  z-index: 1;
-} */
 
 /* Vignette: darker corners, like an old photograph */
 body::after {
@@ -179,6 +92,8 @@ body::after {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ---------- The review card ---------- */
 
 /* The <dialog> itself: a see-through full-window layer. Browsers give
    dialogs a border, padding and white background, so we clear those. */
@@ -425,5 +340,308 @@ dialog.review::backdrop {
   }
   .review .seal {
     transform: rotate(-6deg);
+  }
+}
+
+/* ---------- Loading, keyboard and phones ---------- */
+
+#loading {
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+
+/* The hidden heading, button and link become visible while one of them has
+   keyboard focus (press Tab). Someone using a keyboard has to see where
+   they are. :focus-within = "this element or anything inside it". */
+.visually-hidden:focus-within {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 3;
+  width: auto;
+  height: auto;
+  padding: 1rem 1.25rem;
+  overflow: visible;
+  clip-path: none;
+  background: var(--bg);
+  border: 1px solid #8a919c;
+  text-align: left;
+}
+main button,
+main a {
+  margin-right: 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brass);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The review card on a short screen (a phone held sideways). Stacked, it's
+   too tall and the rating and seal fall off the bottom, so it opens out
+   into two columns: the writing on the left, rating and seal on the right.
+   1fr = "whatever width is left over". */
+@media (max-height: 540px) {
+  .review .card {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    /* three rows as tall as their text, one that takes the rest, the band */
+    grid-template-rows: auto auto auto 1fr auto;
+    column-gap: 24px;
+    width: min(92vw, 660px);
+    height: 92vh;
+    padding: 20px 24px 0;
+  }
+  .review h2,
+  .review .meta,
+  .review .dots,
+  .review .take {
+    grid-column: 1;
+  }
+  .review .take {
+    grid-row: 4 / 6; /* from line 4 to line 6: the last two rows */
+    min-height: 0; /* let it shrink and scroll instead of pushing out */
+  }
+  .review .rates {
+    grid-column: 2;
+    grid-row: 1 / 5;
+    align-self: center;
+    border-top: 0;
+  }
+  .review .rates .scrawl {
+    left: 2%;
+    font-size: 34px; /* the column is narrower, so the word is smaller */
+  }
+  .review .band {
+    grid-column: 2;
+    grid-row: 5;
+    margin: 0 -24px 0 0;
+  }
+}
+
+/* ---------- The book list (the unrolled scroll) ---------- */
+
+/* --roll and --sheet are our own variables, so the sizes are set once and
+   the animation below can use them too. vh = 1% of the window's height. */
+#book-list {
+  --roll: 34px;
+  --sheet: calc(94vh - 2 * var(--roll));
+  width: min(82vw, 430px); /* narrow and tall, like a real scroll */
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2a1c12;
+  overflow: visible; /* the rolls stick out past the sides */
+}
+#book-list::backdrop {
+  background: rgba(8, 6, 4, 0.6);
+}
+
+/* The paper still rolled up at each end. The gradient runs top to bottom,
+   dark-light-dark, which the eye reads as a round tube. */
+.roll {
+  position: relative;
+  z-index: 1; /* in front of the sheet */
+  height: var(--roll);
+  margin: 0 -16px; /* negative margin = wider than the sheet */
+  border-radius: 7px / 50%;
+  background: linear-gradient(
+    #6e4c24,
+    #c9a96e 22%,
+    #ecd8a8 42%,
+    #c9a96e 66%,
+    #5a3c1a
+  );
+  box-shadow: 0 7px 12px rgba(0, 0, 0, 0.5);
+}
+/* The two ends of each roll: ovals with rings, like paper seen end-on.
+   ::before and ::after are two extra boxes CSS gives every element. */
+.roll::before,
+.roll::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -7px;
+  width: 15px;
+  height: 100%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    ellipse closest-side,
+    #7a5428 0 10%,
+    #d8bc84 14% 26%
+  );
+  box-shadow: 0 0 0 1px #5a3c1a;
+}
+.roll::after {
+  left: auto;
+  right: -7px;
+}
+
+.sheet {
+  position: relative;
+  height: var(--sheet);
+  margin: -6px 0; /* tucks the sheet's ends behind the rolls */
+  animation: unroll 0.9s ease-in-out;
+}
+/* The paper itself, on its own layer behind the text, so the worn-edge
+   filter bends the paper and not the words. The backgrounds stack, first
+   on top: dark side edges, shade under each roll, stains, then the colour. */
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(90, 56, 20, 0.7),
+      transparent 9% 91%,
+      rgba(90, 56, 20, 0.7)
+    ),
+    linear-gradient(
+      rgba(60, 36, 12, 0.6),
+      transparent 7% 93%,
+      rgba(60, 36, 12, 0.6)
+    ),
+    radial-gradient(
+      circle at 22% 30%,
+      rgba(122, 78, 30, 0.22),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 80% 64%,
+      rgba(122, 78, 30, 0.25),
+      transparent 32%
+    ),
+    #dcc594;
+  filter: url(#worn);
+}
+/* The part that scrolls: the text only. The paper stays still. */
+.parchment {
+  position: relative;
+  height: 100%;
+  padding: 2.25rem clamp(2rem, 9vw, 2.75rem); /* min, ideal, max */
+  overflow-y: auto;
+  overscroll-behavior: contain; /* at the end, don't scroll the room behind */
+  scrollbar-width: thin;
+  scrollbar-color: #8a6434 transparent; /* the handle, then its track */
+  outline: none;
+  text-align: left;
+}
+/* Unrolling: clip-path uncovers the sheet from the top down while the
+   bottom roll starts up against the top one and moves down with it. Same
+   time and same easing, so the two stay together. */
+.roll.bottom {
+  animation: roll-down 0.9s ease-in-out;
+}
+@keyframes unroll {
+  from {
+    clip-path: inset(0 -20px 100%);
+  }
+  to {
+    clip-path: inset(0 -20px 0);
+  }
+}
+@keyframes roll-down {
+  from {
+    transform: translateY(calc(-1 * var(--sheet)));
+  }
+}
+#book-list .close {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  color: #4a321a;
+  font-size: 26px;
+  cursor: pointer;
+}
+#book-list h2 {
+  font-weight: normal;
+  font-size: clamp(1.5rem, 7vw, 1.9rem);
+  text-align: center;
+}
+#book-list h3 {
+  margin: 1.75rem 0 0.5rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid #7a5428;
+  font-weight: normal;
+  font-size: 1.25rem;
+}
+#book-list ul {
+  padding: 0;
+  list-style: none;
+}
+#book-list li {
+  padding: 0.5rem 0;
+}
+#book-list li button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.1rem;
+  text-align: left;
+  cursor: pointer;
+}
+#book-list li button:hover {
+  text-decoration: underline;
+}
+#book-list .by,
+#book-list .rated {
+  color: #5a3f22;
+  font-size: 0.95rem;
+}
+#book-list .rated {
+  font-style: italic;
+}
+/* Two lines of the take, then "...". The full text is still in the page,
+   and clicking the title opens the whole thing on its card. */
+#book-list .said {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.95rem;
+}
+
+/* No WebGL: the list IS the page, so undo everything that made it a pop-up */
+.no-scene #scene,
+.no-scene #book-list .close {
+  display: none;
+}
+.no-scene {
+  display: block;
+  padding: 1rem;
+}
+.no-scene::after {
+  display: none; /* the dark corners would cover the text */
+}
+.no-scene #book-list {
+  position: static;
+  width: auto;
+  max-width: 640px;
+}
+.no-scene .sheet,
+.no-scene .parchment {
+  height: auto; /* as long as the list, and the page scrolls instead */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .roll.bottom {
+    animation: none;
+  }
+  #scene {
+    transition: none;
   }
 }

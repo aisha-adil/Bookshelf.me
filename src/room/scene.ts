@@ -2,11 +2,11 @@ import * as THREE from 'three'
 // RoomEnvironment: a ready-made, invisible "room" that Three.js can use as
 // soft light coming from all around (see scene.environment below)
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { type Book, books } from '../books/books'
+import type { ShowCard } from '../books/book-list'
 import { createBookcase, tileUVs } from './bookcase'
 import { createCurtain, createRod } from './curtain'
 import { createLamp } from './lamp'
-import { createCard } from '../books/card'
+import { type Book, books } from '../books/library'
 import { enableBookPicking } from '../books/picking'
 import { createScroll } from './scroll'
 import { woodTexture, filigreeBand } from './textures'
@@ -44,6 +44,14 @@ const VIEW_HEIGHT = 10.0
 const EYE = new THREE.Vector3(0, FLOOR + VIEW_HEIGHT / 2 - 0.35, 0)
 
 const LAMP_BRIGHTNESS = 13
+
+// Upright phones: the two bookcases stand one above the other, and the
+// page scrolls down from one to the next. The view is one case wide.
+const TALL_VIEW_WIDTH = CASE_WIDTH + 0.5
+// Narrower than this (width ÷ height) = stacked. A square is 1, an
+// upright phone about 0.5, a sideways phone or a laptop well over 1.
+const STACK_BELOW = 0.8
+const LEDGE = 0.24 // thickness of the wooden floor between the two cases
 
 /**
  * The narrow carved pillar between the bookcases: a board, a carved
@@ -176,8 +184,14 @@ function createPillar(height: number, topY: number) {
     silver,
   ])
   plaque.position.set(0, 0.13, front + 0.06)
-  // Clicking the plaque opens the About page (picking.ts reads these)
-  plaque.userData = { href: '/about/', label: 'About Ash' }
+  // Clicking the plaque opens the About page (picking.ts reads these).
+  // Setting location.href sends the browser to that address, like a link.
+  plaque.userData = {
+    label: 'About Ash',
+    run: () => {
+      location.href = '/about/'
+    },
+  }
   pillar.add(plaque)
 
   return {
@@ -195,7 +209,7 @@ function createPillar(height: number, topY: number) {
  * panes land on the floor and the lower shelves.
  * side: -1 for the left window, 1 for the right.
  */
-function moonlight(side: number, glass: THREE.Texture, scene: THREE.Scene) {
+function moonlight(side: number, glass: THREE.Texture, room: THREE.Group) {
   // SpotLight(colour, intensity, distance, angle, penumbra, decay):
   //   a cone of light from one point, like a torch
   //   distance 0 = no cut-off; angle 0.42 radians ≈ 24° half-width cone;
@@ -227,15 +241,71 @@ function moonlight(side: number, glass: THREE.Texture, scene: THREE.Scene) {
   light.shadow.mapSize.set(1024, 1024)
   light.shadow.bias = -0.0015
   light.shadow.radius = 2
-  // the target must be in the scene too, or the light can't aim at it
-  scene.add(light, light.target)
+  // the target must be in the room too, or the light can't aim at it
+  room.add(light, light.target)
 
   // A softer, lower fill from the same side, so the shelves stay cool
   // and readable where the projected panes do not reach
   const fill = new THREE.SpotLight(0x8ea0ff, 90, 0, 0.6, 1, 2)
   fill.position.set(side * (WINDOW_X - 0.6), FLOOR + 6.4, 2.2)
   fill.target.position.set(-side * 1.2, FLOOR + 2.8, 0)
-  scene.add(fill, fill.target)
+  room.add(fill, fill.target)
+}
+
+/**
+ * Everything that only the stacked (upright phone) layout has: a ledge
+ * between the two cases, and a lantern and soft blue side light for each.
+ * There's no room for the pillar and windows on a narrow screen.
+ * floors: the height each case stands at. springY: how far above that its
+ * arches begin. Returns the group and its lamp lights, for the flicker.
+ */
+function createStackedParts(floors: number[], springY: number) {
+  const group = new THREE.Group()
+  const lights: THREE.PointLight[] = []
+  const wood = woodTexture()
+  const ledgeGeometry = new THREE.BoxGeometry(CASE_WIDTH + 3, LEDGE, 1.3)
+  tileUVs(ledgeGeometry, (CASE_WIDTH + 3) / 0.45, 1)
+  const ledge = new THREE.Mesh(
+    ledgeGeometry,
+    new THREE.MeshStandardMaterial({
+      map: wood,
+      bumpMap: wood,
+      roughness: 0.75,
+    }),
+  )
+  // the upper case stands on it, so its top is at that case's floor
+  ledge.position.set(0, floors[0] - LEDGE / 2, 0.2)
+  ledge.receiveShadow = true
+  group.add(ledge)
+
+  for (const floor of floors) {
+    // hangs in the arched top, in front of the post between the two niches
+    const { lamp, light } = createLamp(0.3)
+    const hookY = floor + springY + 1
+    lamp.position.set(0, hookY, 0.95)
+    light.distance = 9
+    lights.push(light)
+    // A silver arm out of the wood, so the chain hangs from something
+    const arm = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.025, 0.025, 0.9, 12),
+      new THREE.MeshStandardMaterial({
+        color: 0xc4cad4,
+        metalness: 0.9,
+        roughness: 0.35,
+      }),
+    )
+    arm.rotation.x = Math.PI / 2 // tip the cylinder forward, out of the wood
+    arm.position.set(0, hookY, 0.53)
+    group.add(lamp, arm)
+    // Blue light from both sides, standing in for the windows
+    for (const side of [-1, 1]) {
+      const fill = new THREE.SpotLight(0x8ea0ff, 230, 0, 0.6, 1, 2)
+      fill.position.set(side * 6, floor + 6, 4.5)
+      fill.target.position.set(-side * 0.6, floor + 3, 0)
+      group.add(fill, fill.target)
+    }
+  }
+  return { group, lights }
 }
 
 /**
@@ -272,9 +342,14 @@ function shelveBooks(list: Book[]) {
 
 /**
  * Builds the whole room on the page's <canvas> and keeps it drawing.
- * Called once, from main.ts.
+ * Called once, from main.ts, which also hands it the two things a click in
+ * the room can open: showCard (a review card) and openList (the book list).
  */
-export function startScene(canvas: HTMLCanvasElement) {
+export function startScene(
+  canvas: HTMLCanvasElement,
+  showCard: ShowCard,
+  openList: () => void,
+) {
   // The renderer is what actually draws: it takes the scene and camera and
   // turns them into pixels on the canvas, using WebGL.
   const renderer = new THREE.WebGLRenderer({
@@ -294,7 +369,7 @@ export function startScene(canvas: HTMLCanvasElement) {
   renderer.shadowMap.enabled = true // turn shadows on at all
   // PCF soft shadows: samples the shadow map several times around each
   // point and averages, which blurs the edges
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap
   // Nothing in the room moves, so work the shadows out once instead of
   // every frame (a big saving: each light renders the scene for its own
   // shadow map). needsUpdate = true asks for that one calculation.
@@ -316,12 +391,13 @@ export function startScene(canvas: HTMLCanvasElement) {
   // nothing nearer than 0.1 or further than 80 units is drawn
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 80)
 
-  // Back wall and floor
+  // Back wall and floor. The wall also runs down below the floor, for the
+  // lower bookcase of the stacked layout.
   const wall = new THREE.Mesh(
-    new THREE.PlaneGeometry(40, 20),
+    new THREE.PlaneGeometry(40, 32),
     new THREE.MeshStandardMaterial({ color: 0x24180f, roughness: 0.95 }),
   )
-  wall.position.set(0, FLOOR + 8, -0.45)
+  wall.position.set(0, FLOOR + 2, -0.45)
   wall.receiveShadow = true
   // .clone() makes a separate copy, so changing its repeat doesn't change
   // the wood on the bookcases
@@ -341,12 +417,20 @@ export function startScene(canvas: HTMLCanvasElement) {
   floor.receiveShadow = true
   scene.add(wall, floor)
 
+  // Everything only the side-by-side layout has (windows, curtains, pillar,
+  // lantern) goes in one group, so one line can hide it all. Lights in a
+  // hidden group are off.
+  const wide = new THREE.Group()
+  scene.add(wide)
+
   // Bookcases, tight against the pillar. The left one has the scroll in
   // its niche instead of books.
   let springY = 0
   let topY = 0
   const shelved = shelveBooks(books)
   const clickable: THREE.Group[] = [] // every reviewed book in the room
+  const links: THREE.Object3D[] = [] // the other clickable things
+  const cases: THREE.Group[] = [] // [left, right], or [upper, lower]
   for (const side of [-1, 1]) {
     // side > 0 is true for the right bookcase: only that one gets niche books
     const bookcase = createBookcase(
@@ -357,20 +441,27 @@ export function startScene(canvas: HTMLCanvasElement) {
     )
     // ... "spreads" an array: push(...a) adds each item, not the array itself
     clickable.push(...bookcase.userData.reviewed)
-    bookcase.position.set(side * (PILLAR_WIDTH / 2 + CASE_WIDTH / 2), FLOOR, 0)
+    cases.push(bookcase) // arrange() below decides where it stands
     scene.add(bookcase)
     // read the heights bookcase.ts left in userData, for the pillar
     topY = bookcase.userData.topY
     springY = bookcase.userData.springY
     if (side < 0) {
       const scroll = createScroll(1.15, 0.12)
-      scroll.position.set(
-        bookcase.position.x + 0.15,
-        FLOOR + bookcase.userData.nicheY,
-        -0.02,
-      )
+      scroll.position.set(0.15, bookcase.userData.nicheY, -0.02)
       scroll.rotation.y = 0.45 // turned a little, as if put down casually
-      scene.add(scroll)
+      bookcase.add(scroll) // inside the case, so it moves with it
+      // The scroll is thin and made of many small parts, so it gets one
+      // invisible box to click on, like the books have. Adding the box to
+      // the scroll makes it move and turn with it.
+      const scrollBox = new THREE.Mesh(
+        new THREE.BoxGeometry(1.3, 0.4, 0.5),
+        new THREE.MeshBasicMaterial(),
+      )
+      scrollBox.visible = false
+      scrollBox.userData = { label: "Every book I've read", run: openList }
+      scroll.add(scrollBox)
+      links.push(scrollBox)
     }
 
     const glass = createWindow(WINDOW_WIDTH, WINDOW_HEIGHT)
@@ -396,35 +487,82 @@ export function startScene(canvas: HTMLCanvasElement) {
       FLOOR,
       -0.05,
     )
-    scene.add(curtain)
+    wide.add(curtain)
     const rodLength = WINDOW_WIDTH + 2 + curtainWidth
     const rod = createRod(rodLength)
     rod.position.set(side * (caseEdge + 0.15 + rodLength / 2), rodY, 0.02)
-    scene.add(rod)
-    scene.add(glass)
-    moonlight(side, glass.userData.glass, scene)
+    wide.add(rod, glass)
+    moonlight(side, glass.userData.glass, wide)
   }
 
-  // { pillar, lampAt } unpacks the two things createPillar returns
+  // { pillar, ... } unpacks the things createPillar returns
   const { pillar, plaque, lampAt } = createPillar(springY, topY)
   pillar.position.y = FLOOR
-  scene.add(pillar)
+  wide.add(pillar)
 
   const { lamp, light } = createLamp(0.2)
   lamp.position.copy(lampAt)
   lamp.position.y += FLOOR // lampAt was measured from the pillar's foot
   light.intensity = LAMP_BRIGHTNESS
   light.distance = 9 // a smaller warm pool than the default
-  scene.add(lamp)
+  wide.add(lamp)
+
+  // The stacked layout. storey = from one case's floor to the next one's.
+  const storey = topY + LEDGE + 0.15
+  const lowerFloor = FLOOR - storey
+  // Built the first time it's needed, so laptops never pay for it.
+  // ReturnType<typeof f> = "whatever type f returns".
+  let tall: ReturnType<typeof createStackedParts> | null = null
+  let stacked = false
+  const plaqueHome = plaque.position.clone() // its place on the pillar
+
+  /** Puts the room into one of its two layouts */
+  function arrange() {
+    if (stacked && !tall) {
+      tall = createStackedParts([FLOOR, lowerFloor], springY)
+      scene.add(tall.group)
+    }
+    wide.visible = !stacked
+    if (tall) tall.group.visible = stacked
+    cases.forEach((c, i) => {
+      const side = i === 0 ? -1 : 1
+      if (stacked) c.position.set(0, i === 0 ? FLOOR : lowerFloor, 0)
+      else c.position.set(side * (PILLAR_WIDTH / 2 + CASE_WIDTH / 2), FLOOR, 0)
+    })
+    floor.position.y = stacked ? lowerFloor : FLOOR
+    // add() moves an object out of its old parent into the new one, so the
+    // same plaque goes from the pillar to the foot of the lower case
+    if (stacked) {
+      cases[1].add(plaque)
+      plaque.position.set(0, 0.13, 0.4)
+    } else {
+      pillar.add(plaque)
+      plaque.position.copy(plaqueHome)
+    }
+    // things moved, so the shadows need working out once more
+    renderer.shadowMap.needsUpdate = true
+  }
+
+  let arranged = false
+  // How many metres of the room one screen pixel covers (stacked layout)
+  let metresPerPixel = 0
+  // The top of the stacked room, just above the upper case's tip
+  const ceiling = FLOOR + topY + 0.35
 
   /**
    * Fits the view to the browser window. Runs at the start and whenever
-   * the window changes size.
+   * the window changes size, which includes turning a phone.
    */
   function resize() {
-    // pull innerWidth and innerHeight out of window, renamed w and h
-    const { innerWidth: w, innerHeight: h } = window
-    renderer.setSize(w, h) // the canvas fills the window
+    // style.css sizes the canvas; read what it came to, in pixels
+    const { clientWidth: w, clientHeight: h } = canvas
+    // false = set how many pixels to draw, but leave the CSS size alone
+    renderer.setSize(w, h, false)
+    const wasStacked = stacked
+    stacked = w / h < STACK_BELOW
+    // Arrange at the start, and again only when the layout really changes
+    if (stacked !== wasStacked || !arranged) arrange()
+    arranged = true
     camera.aspect = w / h // width ÷ height, so nothing looks squashed
     // Half the camera's view angle, up-down and left-right (in radians)
     const halfV = THREE.MathUtils.degToRad(camera.fov / 2)
@@ -432,15 +570,34 @@ export function startScene(canvas: HTMLCanvasElement) {
     // Trigonometry: to see something S wide at half-angle A, you must stand
     // (S / 2) / tan(A) away. Work that out for the width and the height we
     // must fit, and stand at whichever is further, so BOTH always fit.
-    camera.position.z = Math.max(
-      VIEW_WIDTH / 2 / Math.tan(halfH),
-      VIEW_HEIGHT / 2 / Math.tan(halfV),
-    )
-    camera.position.y = EYE.y
-    camera.lookAt(EYE) // turn the camera to face that point
+    // Stacked, only the width has to fit: the page scrolls for the rest.
+    camera.position.z = stacked
+      ? TALL_VIEW_WIDTH / 2 / Math.tan(halfH)
+      : Math.max(
+          VIEW_WIDTH / 2 / Math.tan(halfH),
+          VIEW_HEIGHT / 2 / Math.tan(halfV),
+        )
+    metresPerPixel = TALL_VIEW_WIDTH / w
+    // The canvas stays still while the page scrolls behind it, so the page
+    // needs a height of its own: as many pixels as the room is tall.
+    // '' removes the height again, so the wide layout doesn't scroll.
+    const roomHeight = ceiling - (lowerFloor - 0.35)
+    document.body.style.height = stacked
+      ? `${roomHeight / metresPerPixel}px`
+      : ''
+    camera.position.x = 0
+    camera.position.y = stacked ? scrolledTo() : EYE.y
+    camera.lookAt(0, camera.position.y, 0) // face the wall straight on
     // the camera caches its lens maths; this tells it to redo it after
     // we changed aspect
     camera.updateProjectionMatrix()
+  }
+
+  /** Stacked: the height the camera should be at for how far you've scrolled */
+  function scrolledTo() {
+    // scrollY = pixels scrolled from the top. The camera looks at the
+    // middle of the canvas, so add half its height.
+    return ceiling - (window.scrollY + canvas.clientHeight / 2) * metresPerPixel
   }
   resize()
   window.addEventListener('resize', resize)
@@ -453,11 +610,11 @@ export function startScene(canvas: HTMLCanvasElement) {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   // Clicking a book opens its review card, flying out from the book.
-  const showCard = createCard()
   const picking = enableBookPicking(
+    canvas,
     camera,
     clickable,
-    [plaque],
+    [plaque, ...links],
     (book, group) => {
       // Where is the book on screen? Take its 3D position in the room
       // (getWorldPosition adds up its own, its bookcase's... positions),
@@ -468,8 +625,8 @@ export function startScene(canvas: HTMLCanvasElement) {
       at.y += 0.45
       at.project(camera)
       showCard(book, {
-        x: ((at.x + 1) / 2) * window.innerWidth,
-        y: ((1 - at.y) / 2) * window.innerHeight,
+        x: ((at.x + 1) / 2) * canvas.clientWidth,
+        y: ((1 - at.y) / 2) * canvas.clientHeight,
       })
     },
   )
@@ -497,14 +654,22 @@ export function startScene(canvas: HTMLCanvasElement) {
     if (!still) {
       // flicker: two sine waves at different speeds added together, so the
       // lamp brightness wobbles a little without an obvious rhythm
-      light.intensity =
-        LAMP_BRIGHTNESS + Math.sin(t * 2.1) * 0.6 + Math.sin(t * 5.3) * 0.3
+      const wobble = Math.sin(t * 2.1) * 0.6 + Math.sin(t * 5.3) * 0.3
+      // the pillar's lantern, plus the stacked ones if they exist
+      for (const l of [light, ...(tall?.lights ?? [])])
+        l.intensity = LAMP_BRIGHTNESS + wobble
     }
     // Easing: each frame, move 5% of the remaining way towards the target.
     // Fast when far, slowing as it arrives, so the drift feels smooth.
-    camera.position.x += (target.x - camera.position.x) * 0.05
-    camera.position.y += (EYE.y + target.y - camera.position.y) * 0.05
-    camera.lookAt(EYE.x, EYE.y, 0) // keep looking at the middle of the wall
+    if (stacked) {
+      // No drift here: the camera follows your finger exactly
+      camera.position.y = scrolledTo()
+      camera.lookAt(0, camera.position.y, 0)
+    } else {
+      camera.position.x += (target.x - camera.position.x) * 0.05
+      camera.position.y += (EYE.y + target.y - camera.position.y) * 0.05
+      camera.lookAt(EYE.x, EYE.y, 0) // keep looking at the middle of the wall
+    }
     picking.update(still) // hover test + slide the books
     renderer.render(scene, camera) // draw one frame
   })
