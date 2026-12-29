@@ -1,153 +1,13 @@
 [
   {
-    "id": "the-secret-history",
-    "title": "The Secret History",
-    "author": "Donna Tartt",
-    "year": 1992,
-    "category": "Dark academia",
-    "rating": "best",
-    "leather": "#1c2640",
-    "take": "Sample entry. Replace this with your own take."
-  },
-  {
-    "id": "if-we-were-villains",
-    "title": "If We Were Villains",
-    "author": "M. L. Rio",
-    "year": 2017,
-    "category": "Dark academia",
-    "rating": "worth",
-    "leather": "#5a1a14",
-    "take": "Sample entry. Replace this with your own take."
-  },
-  {
-    "id": "jane-eyre",
-    "title": "Jane Eyre",
-    "author": "Charlotte Brontë",
-    "year": 1847,
-    "category": "Classics",
-    "rating": "speechless",
-    "leather": "#3d1f33",
-    "take": "Sample entry. Replace this with your own take."
-  },
-  {
-    "id": "the-name-of-the-wind",
-    "title": "The Name of the Wind",
-    "author": "Patrick Rothfuss",
-    "year": 2007,
-    "category": "Fantasy",
-    "rating": "read",
-    "leather": "#1f3a2a",
-    "take": "Sample entry. Replace this with your own take."
-  },
-  {
-    "id": "storm-and-fury",
-    "title": "Storm and Fury",
-    "author": "Jennifer L. Armentrout",
-    "year": 2019,
-    "category": "Paranormal fantasy",
-    "rating": "read",
-    "leather": "#1c2640",
-    "take": ""
-  },
-  {
-    "id": "rage-and-ruin",
-    "title": "Rage and Ruin",
-    "author": "Jennifer L. Armentrout",
-    "year": 2020,
-    "category": "Paranormal fantasy",
-    "rating": "read",
-    "leather": "#1c2640",
-    "take": ""
-  },
-  {
-    "id": "grace-and-glory",
-    "title": "Grace and Glory",
-    "author": "Jennifer L. Armentrout",
-    "year": 2021,
-    "category": "Paranormal fantasy",
-    "rating": "read",
-    "leather": "#1c2640",
-    "take": ""
-  },
-  {
-    "id": "here-be-sexist-vampires",
-    "title": "Here Be Sexist Vampires",
-    "author": "Suzanne Wright",
-    "year": 2012,
-    "category": "Paranormal romance",
-    "rating": "read",
-    "leather": "#3d1f33",
-    "take": ""
-  },
-  {
-    "id": "the-bite-that-binds",
-    "title": "The Bite That Binds",
-    "author": "Suzanne Wright",
-    "year": 2013,
-    "category": "Paranormal romance",
-    "rating": "read",
-    "leather": "#3d1f33",
-    "take": ""
-  },
-  {
-    "id": "taste-of-torment",
-    "title": "Taste of Torment",
-    "author": "Suzanne Wright",
-    "year": 2014,
-    "category": "Paranormal romance",
-    "rating": "read",
-    "leather": "#3d1f33",
-    "take": ""
-  },
-  {
-    "id": "consumed",
-    "title": "Consumed",
-    "author": "Suzanne Wright",
-    "year": 2014,
-    "category": "Paranormal romance",
-    "rating": "read",
-    "leather": "#3d1f33",
-    "take": ""
-  },
-  {
-    "id": "fractured",
-    "title": "Fractured",
-    "author": "Suzanne Wright",
-    "year": 2015,
-    "category": "Paranormal romance",
-    "rating": "read",
-    "leather": "#3d1f33",
-    "take": ""
-  },
-  {
-    "id": "captivated",
-    "title": "Captivated",
-    "author": "Suzanne Wright",
-    "year": 2021,
-    "category": "Paranormal romance",
-    "rating": "read",
-    "leather": "#3d1f33",
-    "take": ""
-  },
-  {
-    "id": "touch-of-rapture",
-    "title": "Touch of Rapture",
-    "author": "Suzanne Wright",
-    "year": 2021,
-    "category": "Paranormal romance",
-    "rating": "read",
-    "leather": "#3d1f33",
-    "take": ""
-  },
-  {
     "id": "king-of-scars",
     "title": "King of Scars",
     "author": "Leigh Bardugo",
     "year": 2019,
     "category": "Fantasy",
-    "rating": "read",
+    "rating": "best",
     "leather": "#1f3a2a",
-    "take": ""
+    "take": "The first fantasy book that didn't make me rethink reading it. I mean plot driven, round character arcs, proper story development that actually made sense. Beautiful, emotional, made me cry, laugh and pull my hair at times. Truly exceptional."
   },
   {
     "id": "rule-of-wolves",
@@ -155,229 +15,9 @@
     "author": "Leigh Bardugo",
     "year": 2021,
     "category": "Fantasy",
-    "rating": "read",
+    "rating": "best",
     "leather": "#1f3a2a",
-    "take": ""
-  },
-  {
-    "id": "guilty-pleasures",
-    "title": "Guilty Pleasures",
-    "author": "Laurell K. Hamilton",
-    "year": 1993,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "the-laughing-corpse",
-    "title": "The Laughing Corpse",
-    "author": "Laurell K. Hamilton",
-    "year": 1994,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "circus-of-the-damned",
-    "title": "Circus of the Damned",
-    "author": "Laurell K. Hamilton",
-    "year": 1995,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "the-lunatic-cafe",
-    "title": "The Lunatic Cafe",
-    "author": "Laurell K. Hamilton",
-    "year": 1996,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "bloody-bones",
-    "title": "Bloody Bones",
-    "author": "Laurell K. Hamilton",
-    "year": 1996,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "the-killing-dance",
-    "title": "The Killing Dance",
-    "author": "Laurell K. Hamilton",
-    "year": 1997,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "burnt-offerings",
-    "title": "Burnt Offerings",
-    "author": "Laurell K. Hamilton",
-    "year": 1998,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "blue-moon",
-    "title": "Blue Moon",
-    "author": "Laurell K. Hamilton",
-    "year": 1998,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "obsidian-butterfly",
-    "title": "Obsidian Butterfly",
-    "author": "Laurell K. Hamilton",
-    "year": 2000,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "narcissus-in-chains",
-    "title": "Narcissus in Chains",
-    "author": "Laurell K. Hamilton",
-    "year": 2001,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "cerulean-sins",
-    "title": "Cerulean Sins",
-    "author": "Laurell K. Hamilton",
-    "year": 2003,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "incubus-dreams",
-    "title": "Incubus Dreams",
-    "author": "Laurell K. Hamilton",
-    "year": 2004,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "micah",
-    "title": "Micah",
-    "author": "Laurell K. Hamilton",
-    "year": 2006,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "danse-macabre",
-    "title": "Danse Macabre",
-    "author": "Laurell K. Hamilton",
-    "year": 2006,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "the-harlequin",
-    "title": "The Harlequin",
-    "author": "Laurell K. Hamilton",
-    "year": 2007,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "blood-noir",
-    "title": "Blood Noir",
-    "author": "Laurell K. Hamilton",
-    "year": 2008,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "skin-trade",
-    "title": "Skin Trade",
-    "author": "Laurell K. Hamilton",
-    "year": 2009,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "flirt",
-    "title": "Flirt",
-    "author": "Laurell K. Hamilton",
-    "year": 2010,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "bullet",
-    "title": "Bullet",
-    "author": "Laurell K. Hamilton",
-    "year": 2010,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "hit-list",
-    "title": "Hit List",
-    "author": "Laurell K. Hamilton",
-    "year": 2011,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "kiss-the-dead",
-    "title": "Kiss the Dead",
-    "author": "Laurell K. Hamilton",
-    "year": 2012,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
-  },
-  {
-    "id": "affliction",
-    "title": "Affliction",
-    "author": "Laurell K. Hamilton",
-    "year": 2013,
-    "category": "Urban fantasy",
-    "rating": "read",
-    "leather": "#5a1a14",
-    "take": ""
+    "take": "Following the first book in this duology, I didn't expect much from this, considering it's very rare that creators can replicate the magic of one creation in another, and the bar was already sky-high. I was flabbergasted. The emotional development between Zoya and Nikolai, the plot-driven kitty-romance, I call it. Flawless execution, amazing plot, the attention to detail, the effect it can have on a reader. I'm kinda out of words."
   },
   {
     "id": "mud-vein",
@@ -385,8 +25,8 @@
     "author": "Tarryn Fisher",
     "year": 2014,
     "category": "Dark romance",
-    "rating": "read",
-    "take": ""
+    "rating": "speechless",
+    "take": "This was uncomfortable. I stumbled upon it accidentally and ended up in the whirlpool of its words, but by the end I was like, WHAT! I still don't know what I feel about it."
   },
   {
     "id": "the-silent-patient",
@@ -394,8 +34,8 @@
     "author": "Alex Michaelides",
     "year": 2019,
     "category": "Thriller",
-    "rating": "read",
-    "take": ""
+    "rating": "worth",
+    "take": "My first thriller, to be honest, so I don't know much about judging thrillers, but the plot twist and the narration and timeline switch were awesome. Made me rethink my answer to the plot at least three times. Read it in a single sitting."
   },
   {
     "id": "pride-and-prejudice",
@@ -403,8 +43,8 @@
     "author": "Jane Austen",
     "year": 1813,
     "category": "Classics",
-    "rating": "read",
-    "take": ""
+    "rating": "best",
+    "take": "My second classic read, after Around the World in Eighty Days. I don't know what to say except I love it and would read it again. I want a Darcy of my own. 😭"
   },
   {
     "id": "david-copperfield",
@@ -412,8 +52,26 @@
     "author": "Charles Dickens",
     "year": 1850,
     "category": "Classics",
-    "rating": "read",
-    "take": ""
+    "rating": "worth",
+    "take": "A childhood heartbreak. One of my best childhood reads. 10/10, would recommend to people who still have some cognition left in them in this age of AI."
+  },
+  {
+    "id": "around-the-world-in-eighty-days",
+    "title": "Around the World in Eighty Days",
+    "author": "Jules Verne",
+    "year": 1873,
+    "category": "Classics",
+    "rating": "worth",
+    "take": "This one was frustrating to read, to be honest. Like trying to race against time with the character, then dealing with the budding emotions with the character, then reaching and not being on time with the character, and then realizing we won, with the character. God, IT WAS A READ."
+  },
+  {
+    "id": "wuthering-heights",
+    "title": "Wuthering Heights",
+    "author": "Emily Brontë",
+    "year": 1847,
+    "category": "Classics",
+    "rating": "speechless",
+    "take": "Made me cry, a lot. That's it, that should say everything. I mean, the writer was heartless to do that with the characters and make me cry. 😭 P.S. to the writer: please don't mind me, I'm the most dramatic person I know."
   },
   {
     "id": "the-book-thief",
@@ -421,8 +79,8 @@
     "author": "Markus Zusak",
     "year": 2005,
     "category": "Historical fiction",
-    "rating": "read",
-    "take": ""
+    "rating": "speechless",
+    "take": "The beauty of death, depicted by the innocence of childhood. I mean, you couldn't have tried harder to make me cry. The writing style, the narrator, I mean Death making me feel like death was unfair. I loved it. Flawless, detailed, serious, yet ridiculous. My first and last with that kind of impact."
   },
   {
     "id": "a-good-girls-guide-to-murder",
@@ -430,7 +88,16 @@
     "author": "Holly Jackson",
     "year": 2019,
     "category": "Mystery",
-    "rating": "read",
-    "take": ""
+    "rating": "best",
+    "take": "Still reading it, kinda stopped to watch it. Loved it, it's awesome. Incredible piece of writing for people like me who want at least 7 deaths/murders or a massacre in the first 5 chapters. This did it without a massacre or 7 murders."
+  },
+  {
+    "id": "the-healing-effect",
+    "title": "The Healing Effect",
+    "author": "Deborah Davis",
+    "year": 1987,
+    "category": "Romance",
+    "rating": "worth",
+    "take": "It's the first romance I read. If you want fluff, it's got it. If you want a frustrating heroine, you got it. If you want an alpha male with no \"I love you\" dialogues, you got it, especially one in old literature. The only not cool part is a hint of mature content that I kinda had to skip... because... just because. It's a good book, I liked it, and a nice change from books about ultra-rich hunks. And personally, I have a thing about medical romances, after watching way too many Chinese, Korean, English and American medical dramas with beautiful, plot-driven romance and good stories, sometimes just meh stories."
   }
 ]

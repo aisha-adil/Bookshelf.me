@@ -256,14 +256,16 @@ function shelveBooks(list: Book[]) {
   const order: [number, number][] = []
   for (const side of [0, 1])
     for (let shelf = SHELVES - 1; shelf >= 0; shelf--) order.push([side, shelf])
-  // How many books each shelf takes: e.g. 25 books / 10 shelves = 3 per shelf
-  const perShelf = Math.ceil(sorted.length / order.length)
   // Array.from({ length: n }, fn) = an array of n things made by fn
   const shelves: Book[][][] = [0, 1].map(() =>
     Array.from({ length: SHELVES }, () => []),
   )
   sorted.forEach((book, i) => {
-    const [side, shelf] = order[Math.floor(i / perShelf)]
+    // i / sorted.length = how far through the list this book is (0 to almost 1).
+    // Times the number of shelves, rounded down = the shelf at the same point,
+    // so both cases share the books evenly however many there are.
+    const spot = Math.floor((i / sorted.length) * order.length)
+    const [side, shelf] = order[spot]
     shelves[side][shelf].push(book)
   })
   return shelves
