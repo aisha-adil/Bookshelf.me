@@ -7,6 +7,7 @@ import { createBookcase, tileUVs } from './bookcase'
 import { createCurtain, createRod } from './curtain'
 import { createLamp } from './lamp'
 import { type Book, books } from '../books/library'
+import { createOpeningBook } from '../books/opening'
 import { enableBookPicking } from '../books/picking'
 import { createScroll } from './scroll'
 import { woodTexture, filigreeBand } from './textures'
@@ -648,13 +649,21 @@ export function startScene(
     resize() // puts the camera back in its place
   })
 
-  // Clicking a book opens its review card, flying out from the book.
+  // The book that floats up and opens (opening.ts)
+  const opening = createOpeningBook(scene, camera)
+
+  // Clicking a book opens it, and its review card comes out of the pages.
   const picking = enableBookPicking(
     canvas,
     camera,
     clickable,
     [plaque, ...links],
     (book, group) => {
+      if (!still) {
+        opening.open(group, (at) => showCard(book, at, true))
+        return
+      }
+      // Reduced motion: no flying book, just the card.
       // Where is the book on screen? Take its 3D position in the room
       // (getWorldPosition adds up its own, its bookcase's... positions),
       // lift it to the middle of the book, then project() runs it through
@@ -668,12 +677,20 @@ export function startScene(
         y: ((1 - at.y) / 2) * canvas.clientHeight,
       })
     },
+    opening.away,
   )
   // When the card closes (×, Esc or a click outside), the book goes back.
   // 'close' is an event every <dialog> fires when it closes.
-  document
-    .querySelector('dialog.review')!
-    .addEventListener('close', picking.putBack)
+  const putBack = () => {
+    picking.putBack()
+    opening.close()
+  }
+  const review = document.querySelector<HTMLDialogElement>('dialog.review')!
+  review.addEventListener('close', putBack)
+  // Esc before the card is out: change your mind and send the book back
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !review.open) putBack()
+  })
 
   // Parallax: the camera drifts slightly with the mouse, which makes the
   // room feel 3D. target is where the camera wants to be.
@@ -688,11 +705,19 @@ export function startScene(
 
   // setAnimationLoop runs this function before every screen refresh
   // (usually 60 times a second). time = milliseconds since the page opened.
+  let last = 0 // the time of the frame before this one
   renderer.setAnimationLoop((time) => {
-    // The list covers a dimmed room, so drawing it 60 times a second is work
-    // nobody sees, and it makes the list's scrolling stutter. Leave the last
-    // picture up and stop here. .open is true while a <dialog> is showing.
-    if (list.open && !redraw) return
+    // Seconds since the last frame. Never more than 0.1: after a long wait
+    // (you were in another tab) the book should carry on, not jump to the end.
+    const passed = Math.min((time - last) / 1000, 0.1)
+    last = time
+    // The list and the card cover a dimmed room, so drawing it 60 times a
+    // second is work nobody sees, and it makes the list's scrolling stutter
+    // and the blur behind the card slow. Leave the last picture up and stop
+    // here. .open is true while a <dialog> is showing. The room behind the
+    // card has to wait until the pages have stopped moving.
+    const covered = list.open || (review.open && !opening.moving())
+    if (covered && !redraw) return
     redraw = false
     const t = time / 1000 // in seconds
     if (!still) {
@@ -735,6 +760,11 @@ export function startScene(
       camera.lookAt(EYE.x, EYE.y, 0) // keep looking at the middle of the wall
     }
     picking.update(still) // hover test + slide the books
+    opening.update(passed) // the floating book, if there is one
     renderer.render(scene, camera) // draw one frame
+    // The very first frame is drawn with the floating book in the room, so the
+    // graphics card gets it ready now and not on your first click. The room is
+    // still faded out at that point, so nobody sees it.
+    opening.hide()
   })
 }

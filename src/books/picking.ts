@@ -24,7 +24,9 @@ const OPEN_OUT = 0.3 // how far a clicked book comes out
  * links: other clickable objects (the Ash plaque, the scroll). Each one's
  *   userData holds run (a function: what a click does) and label (what the
  *   hover label says).
- * onOpen: what to do when a book is clicked (show its review card).
+ * onOpen: what to do when a book is clicked (open it, show its card).
+ * isAway: is a book off the shelf right now? Then the room ignores the
+ *   mouse, so you can't take out a second one.
  * Returns two functions:
  *   update(instant): for the animation loop to call every frame.
  *     instant = true jumps books straight to place (for people who asked
@@ -37,6 +39,7 @@ export function enableBookPicking(
   books: THREE.Group[],
   links: THREE.Object3D[],
   onOpen: (book: Book, group: THREE.Group) => void,
+  isAway: () => boolean,
 ) {
   const raycaster = new THREE.Raycaster()
   // The pointer in "normalised device coordinates": the screen as a box
@@ -80,9 +83,10 @@ export function enableBookPicking(
   // Pointer left the window: hover nothing
   document.addEventListener('pointerleave', () => pointer.set(10, 10))
 
-  // While a pop-up (the review card) is open, the room ignores the mouse.
+  // While a pop-up (the review card) is open or a book is on its way to or
+  // from the shelf, the room ignores the mouse.
   // 'dialog[open]' is a CSS selector: a <dialog> that's currently open.
-  const busy = () => document.querySelector('dialog[open]') !== null
+  const busy = () => isAway() || document.querySelector('dialog[open]') !== null
 
   /** What's under the pointer right now: a book's Group, a link, or null */
   function pick(): THREE.Object3D | null {

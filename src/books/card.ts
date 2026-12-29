@@ -39,8 +39,14 @@ export function createCard() {
    * Fills the card for one book and opens it.
    * from: where the book is on screen, in pixels, so the card can fly
    * out from it.
+   * fromPages: true when it comes out of an open book, which looks different
+   * (style.css, .from-pages).
    */
-  return function show(book: Book, from: { x: number; y: number }) {
+  return function show(
+    book: Book,
+    from: { x: number; y: number },
+    fromPages = false,
+  ) {
     const speechless = book.rating === 'speechless'
     // The 5 printed boxes. Speechless isn't one of them: it's written
     // across all five instead (your idea), so we leave it off the list.
@@ -85,6 +91,8 @@ export function createCard() {
     // measured from the middle of the window, where the book is.
     dialog.style.setProperty('--from-x', `${from.x - window.innerWidth / 2}px`)
     dialog.style.setProperty('--from-y', `${from.y - window.innerHeight / 2}px`)
+    // toggle(name, true) adds the class, toggle(name, false) removes it
+    dialog.classList.toggle('from-pages', fromPages)
     dialog.showModal()
   }
 }

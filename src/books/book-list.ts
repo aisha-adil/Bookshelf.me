@@ -8,8 +8,13 @@ import { type Book, books } from './library'
  */
 
 // What a function that opens a review card looks like: it takes a book and
-// a spot on the screen, and returns nothing (void)
-export type ShowCard = (book: Book, from: { x: number; y: number }) => void
+// a spot on the screen, and returns nothing (void). fromPages = true when it
+// comes out of an open book. The ? means you can leave that one out.
+export type ShowCard = (
+  book: Book,
+  from: { x: number; y: number },
+  fromPages?: boolean,
+) => void
 
 /** Sets the list up once. Returns a function that opens it. */
 export function setUpBookList(showCard: ShowCard) {
