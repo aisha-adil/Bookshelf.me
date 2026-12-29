@@ -28,9 +28,9 @@ export const RATING_LABELS: Record<Rating, string> = {
 // the card and listed on the About page. DRAFTS except "Don't touch it",
 // which is yours: rewrite the others in your own words.
 export const RATING_MEANINGS: Record<Rating, string> = {
-  'dont-touch': "Nope, dont't touch, don’t even think about it.",
+  'dont-touch': "Nope, don't touch, don’t even think about it.",
   hours:
-    'I finished it so you don’t have to, I regret continuing after somewehre in there',
+    'I finished it so you don’t have to, I regret continuing after somewhere in there',
   read: 'It did its job. No regrets, no fireworks.',
   worth: 'Good enough that I’d lend you my copy.',
   best: 'Drop whatever you’re reading.',
