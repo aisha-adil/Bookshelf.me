@@ -1,5 +1,5 @@
 import { escape } from './escape.ts'
-import { type Book, hasTake } from './library.ts'
+import { type Book, hasTake, leatherOf } from './library.ts'
 import { RATING_LABELS, RATING_ORDER } from './ratings.ts'
 
 /*
@@ -42,11 +42,30 @@ function itemHtml(book: Book) {
     : ''
   // data-book is a "data attribute": your own label on an element, which
   // book-list.ts reads to know which book was clicked
-  return `<li>
-    <button type="button" data-book="${escape(book.id)}">${escape(book.title)}</button>
+  return `<li style="${pileStyle(book)}">
+    <button type="button" data-book="${escape(book.id)}"><span>${escape(book.title)}</span></button>
     <p class="by">${escape(book.author)} · ${book.year}</p>
     ${review}
   </li>`
+}
+
+/**
+ * How this book lies in the phone's pile (see "The pile" in style.css): its
+ * colour, how thick and how long it is, and how far it's pushed to one side.
+ * They're CSS variables, so the scroll, which doesn't use them, ignores them.
+ */
+function pileStyle(book: Book) {
+  // A made-up number from the letters of the id: looks random, but it's the
+  // same on every build, so the pile doesn't change by itself.
+  // charCodeAt gives a letter's number; >>> 0 keeps the total positive.
+  let n = 7
+  for (const letter of book.id) n = (n * 31 + letter.charCodeAt(0)) >>> 0
+  // % gives the remainder of a division: n % 19 is a number from 0 to 18
+  const long = book.title.length > 24 ? 10 : 0 // room for a title on 2 lines
+  const thick = 46 + (n % 19) + long // pixels. Under 44 is hard to tap.
+  const wide = 86 + ((n >>> 5) % 11) // % of the pile's width
+  const shift = ((n >>> 9) % 15) - 7 // -7 to 7 pixels
+  return `--leather:${escape(leatherOf(book))};--thick:${thick}px;--wide:${wide}%;--shift:${shift}px`
 }
 
 /**

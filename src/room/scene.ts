@@ -46,14 +46,6 @@ const EYE = new THREE.Vector3(0, FLOOR + VIEW_HEIGHT / 2 - 0.35, 0)
 
 const LAMP_BRIGHTNESS = 13
 
-// Upright phones: the two bookcases stand one above the other, and the
-// page scrolls down from one to the next. The view is one case wide.
-const TALL_VIEW_WIDTH = CASE_WIDTH + 0.5
-// Narrower than this (width ÷ height) = stacked. A square is 1, an
-// upright phone about 0.5, a sideways phone or a laptop well over 1.
-const STACK_BELOW = 0.8
-const LEDGE = 0.24 // thickness of the wooden floor between the two cases
-
 /**
  * The narrow carved pillar between the bookcases: a board, a carved
  * skirting and cornice, a spire on top, the lamp bracket and the Ash
@@ -243,62 +235,6 @@ function moonlight(side: number, glass: THREE.Texture, room: THREE.Group) {
   fill.position.set(side * (WINDOW_X - 0.6), FLOOR + 6.4, 2.2)
   fill.target.position.set(-side * 1.2, FLOOR + 2.8, 0)
   room.add(fill, fill.target)
-}
-
-/**
- * Everything that only the stacked (upright phone) layout has: a ledge
- * between the two cases, and a lantern and soft blue side light for each.
- * There's no room for the pillar and windows on a narrow screen.
- * floors: the height each case stands at. springY: how far above that its
- * arches begin. Returns the group and its lamp lights, for the flicker.
- */
-function createStackedParts(floors: number[], springY: number) {
-  const group = new THREE.Group()
-  const lights: THREE.PointLight[] = []
-  const wood = woodTexture()
-  const ledgeGeometry = new THREE.BoxGeometry(CASE_WIDTH + 3, LEDGE, 1.3)
-  tileUVs(ledgeGeometry, (CASE_WIDTH + 3) / 0.45, 1)
-  const ledge = new THREE.Mesh(
-    ledgeGeometry,
-    new THREE.MeshStandardMaterial({
-      map: wood,
-      bumpMap: wood,
-      roughness: 0.75,
-    }),
-  )
-  // the upper case stands on it, so its top is at that case's floor
-  ledge.position.set(0, floors[0] - LEDGE / 2, 0.2)
-  ledge.receiveShadow = true
-  group.add(ledge)
-
-  for (const floor of floors) {
-    // hangs in the arched top, in front of the post between the two niches
-    const { lamp, light } = createLamp(0.3)
-    const hookY = floor + springY + 1
-    lamp.position.set(0, hookY, 0.95)
-    light.distance = 9
-    lights.push(light)
-    // A silver arm out of the wood, so the chain hangs from something
-    const arm = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.025, 0.025, 0.9, 12),
-      new THREE.MeshStandardMaterial({
-        color: 0xc4cad4,
-        metalness: 0.9,
-        roughness: 0.35,
-      }),
-    )
-    arm.rotation.x = Math.PI / 2 // tip the cylinder forward, out of the wood
-    arm.position.set(0, hookY, 0.53)
-    group.add(lamp, arm)
-    // Blue light from both sides, standing in for the windows
-    for (const side of [-1, 1]) {
-      const fill = new THREE.SpotLight(0x8ea0ff, 230, 0, 0.6, 1, 2)
-      fill.position.set(side * 6, floor + 6, 4.5)
-      fill.target.position.set(-side * 0.6, floor + 3, 0)
-      group.add(fill, fill.target)
-    }
-  }
-  return { group, lights }
 }
 
 /**
@@ -500,53 +436,17 @@ export function startScene(
   light.distance = 9 // a smaller warm pool than the default
   wide.add(lamp)
 
-  // The stacked layout. storey = from one case's floor to the next one's.
-  const storey = topY + LEDGE + 0.15
-  const lowerFloor = FLOOR - storey
-  // Built the first time it's needed, so laptops never pay for it.
-  // ReturnType<typeof f> = "whatever type f returns".
-  let tall: ReturnType<typeof createStackedParts> | null = null
-  let stacked = false
-  const plaqueHome = plaque.position.clone() // its place on the pillar
+  // Where the two cases stand: tight against the pillar, left and right
+  cases.forEach((c, i) => {
+    const side = i === 0 ? -1 : 1
+    c.position.set(side * (PILLAR_WIDTH / 2 + CASE_WIDTH / 2), FLOOR, 0)
+  })
 
-  /** Puts the room into one of its two layouts */
-  function arrange() {
-    if (stacked && !tall) {
-      tall = createStackedParts([FLOOR, lowerFloor], springY)
-      scene.add(tall.group)
-    }
-    wide.visible = !stacked
-    if (tall) tall.group.visible = stacked
-    cases.forEach((c, i) => {
-      const side = i === 0 ? -1 : 1
-      if (stacked) c.position.set(0, i === 0 ? FLOOR : lowerFloor, 0)
-      else c.position.set(side * (PILLAR_WIDTH / 2 + CASE_WIDTH / 2), FLOOR, 0)
-    })
-    floor.position.y = stacked ? lowerFloor : FLOOR
-    // add() moves an object out of its old parent into the new one, so the
-    // same plaque goes from the pillar to the foot of the lower case
-    if (stacked) {
-      cases[1].add(plaque)
-      plaque.position.set(0, 0.13, 0.4)
-    } else {
-      pillar.add(plaque)
-      plaque.position.copy(plaqueHome)
-    }
-    // things moved, so the shadows need working out once more
-    renderer.shadowMap.needsUpdate = true
-  }
-
-  let arranged = false
   // While the book list is open the room behind it isn't redrawn (see the
   // loop at the end). redraw = true asks for one more drawing anyway: the
   // very first one, and after a resize, which wipes the canvas.
   const list = document.querySelector<HTMLDialogElement>('#book-list')!
   let redraw = true
-  // How many metres of the room one screen pixel covers (stacked layout)
-  let metresPerPixel = 0
-  // The top of the stacked room, just above the upper case's tip
-  const ceiling = FLOOR + topY + 0.35
-
   /**
    * Fits the view to the browser window. Runs at the start and whenever
    * the window changes size, which includes turning a phone.
@@ -554,14 +454,12 @@ export function startScene(
   function resize() {
     // style.css sizes the canvas; read what it came to, in pixels
     const { clientWidth: w, clientHeight: h } = canvas
+    // An upright phone shows the pile of books instead (pile.ts) and hides
+    // the canvas, which makes it 0 wide. Nothing to fit then.
+    if (w === 0) return
     // false = set how many pixels to draw, but leave the CSS size alone
     renderer.setSize(w, h, false)
     redraw = true
-    const wasStacked = stacked
-    stacked = w / h < STACK_BELOW
-    // Arrange at the start, and again only when the layout really changes
-    if (stacked !== wasStacked || !arranged) arrange()
-    arranged = true
     camera.aspect = w / h // width ÷ height, so nothing looks squashed
     // Half the camera's view angle, up-down and left-right (in radians)
     const halfV = THREE.MathUtils.degToRad(camera.fov / 2)
@@ -569,35 +467,18 @@ export function startScene(
     // Trigonometry: to see something S wide at half-angle A, you must stand
     // (S / 2) / tan(A) away. Work that out for the width and the height we
     // must fit, and stand at whichever is further, so BOTH always fit.
-    // Stacked, only the width has to fit: the page scrolls for the rest.
-    camera.position.z = stacked
-      ? TALL_VIEW_WIDTH / 2 / Math.tan(halfH)
-      : Math.max(
-          VIEW_WIDTH / 2 / Math.tan(halfH),
-          VIEW_HEIGHT / 2 / Math.tan(halfV),
-        )
-    metresPerPixel = TALL_VIEW_WIDTH / w
-    // The canvas stays still while the page scrolls behind it, so the page
-    // needs a height of its own: as many pixels as the room is tall.
-    // '' removes the height again, so the wide layout doesn't scroll.
-    const roomHeight = ceiling - (lowerFloor - 0.35)
-    document.body.style.height = stacked
-      ? `${roomHeight / metresPerPixel}px`
-      : ''
+    camera.position.z = Math.max(
+      VIEW_WIDTH / 2 / Math.tan(halfH),
+      VIEW_HEIGHT / 2 / Math.tan(halfV),
+    )
     camera.position.x = 0
-    camera.position.y = stacked ? scrolledTo() : EYE.y
+    camera.position.y = EYE.y
     camera.lookAt(0, camera.position.y, 0) // face the wall straight on
     // the camera caches its lens maths; this tells it to redo it after
     // we changed aspect
     camera.updateProjectionMatrix()
   }
 
-  /** Stacked: the height the camera should be at for how far you've scrolled */
-  function scrolledTo() {
-    // scrollY = pixels scrolled from the top. The camera looks at the
-    // middle of the canvas, so add half its height.
-    return ceiling - (window.scrollY + canvas.clientHeight / 2) * metresPerPixel
-  }
   resize()
   window.addEventListener('resize', resize)
 
@@ -677,7 +558,8 @@ export function startScene(
         y: ((1 - at.y) / 2) * canvas.clientHeight,
       })
     },
-    opening.away,
+    // The room also ignores taps while it's hidden behind the pile
+    () => opening.away() || canvas.clientWidth === 0,
   )
   // When the card closes (×, Esc or a click outside), the book goes back.
   // 'close' is an event every <dialog> fires when it closes.
@@ -716,6 +598,7 @@ export function startScene(
     // and the blur behind the card slow. Leave the last picture up and stop
     // here. .open is true while a <dialog> is showing. The room behind the
     // card has to wait until the pages have stopped moving.
+    if (canvas.clientWidth === 0) return // hidden: an upright phone
     const covered = list.open || (review.open && !opening.moving())
     if (covered && !redraw) return
     redraw = false
@@ -724,9 +607,7 @@ export function startScene(
       // flicker: two sine waves at different speeds added together, so the
       // lamp brightness wobbles a little without an obvious rhythm
       const wobble = Math.sin(t * 2.1) * 0.6 + Math.sin(t * 5.3) * 0.3
-      // the pillar's lantern, plus the stacked ones if they exist
-      for (const l of [light, ...(tall?.lights ?? [])])
-        l.intensity = LAMP_BRIGHTNESS + wobble
+      light.intensity = LAMP_BRIGHTNESS + wobble
     }
     // Easing: each frame, move 5% of the remaining way towards the target.
     // Fast when far, slowing as it arrives, so the drift feels smooth.
@@ -747,13 +628,8 @@ export function startScene(
         THREE.MathUtils.lerp(leaveFrom.y, plaqueAt.y, p),
         THREE.MathUtils.lerp(0, plaqueAt.z, p),
       )
-      // The lanterns burn down to a fifth, so the plaque is the last thing lit
-      for (const l of [light, ...(tall?.lights ?? [])])
-        l.intensity *= 1 - 0.8 * p
-    } else if (stacked) {
-      // No drift here: the camera follows your finger exactly
-      camera.position.y = scrolledTo()
-      camera.lookAt(0, camera.position.y, 0)
+      // The lantern burns down to a fifth, so the plaque is the last thing lit
+      light.intensity *= 1 - 0.8 * p
     } else {
       camera.position.x += (target.x - camera.position.x) * 0.05
       camera.position.y += (EYE.y + target.y - camera.position.y) * 0.05

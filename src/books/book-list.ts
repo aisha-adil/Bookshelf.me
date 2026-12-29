@@ -25,8 +25,12 @@ export function setUpBookList(showCard: ShowCard) {
   // it, so the dialog hears them all. This is called event delegation.
   dialog.addEventListener('click', (e) => {
     const clicked = e.target as HTMLElement
-    // On the dim area outside the parchment, or on the ×
-    if (clicked === dialog || clicked.closest('.close')) {
+    // On the dim area outside the parchment, or on the ×. Only when it's a
+    // pop-up (:modal): as a pile or a plain list there's nothing to close.
+    if (
+      dialog.matches(':modal') &&
+      (clicked === dialog || clicked.closest('.close'))
+    ) {
       dialog.close()
       return
     }
@@ -38,13 +42,33 @@ export function setUpBookList(showCard: ShowCard) {
     // Fly the card out of the title. getBoundingClientRect() = where an
     // element is on screen right now, in pixels.
     const box = button.getBoundingClientRect()
-    showCard(book, {
+    const from = {
       x: box.left + box.width / 2,
       y: box.top + box.height / 2,
-    })
+    }
+    if (!document.body.classList.contains('pile')) {
+      showCard(book, from)
+      return
+    }
+    // In the pile, the book slides out first (.out in style.css moves it) and
+    // the card follows a moment later. toggle isn't needed: adding a class
+    // that's already there does nothing, so a double tap is harmless.
+    const spine = button.closest('li')!
+    if (spine.classList.contains('out')) return
+    spine.classList.add('out')
+    setTimeout(() => showCard(book, from, true), 280)
   })
 
-  const open = () => dialog.showModal()
+  // The card closed: whichever book was out slides back into the pile
+  document
+    .querySelector('dialog.review')!
+    .addEventListener('close', () =>
+      dialog.querySelector('li.out')?.classList.remove('out'),
+    )
+
+  const open = () => {
+    if (!dialog.open) dialog.showModal() // it's an error to open it twice
+  }
   // The hidden button in index.html, for keyboards and screen readers
   document.querySelector('#open-list')!.addEventListener('click', open)
   return open

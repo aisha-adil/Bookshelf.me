@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import type { Book } from './library'
+import { type Book, leatherOf } from './library'
 import { titledSpine } from '../room/textures'
 
 /*
@@ -10,9 +10,6 @@ import { titledSpine } from '../room/textures'
  * gold on the spine, plus an invisible, slightly bigger box around it that
  * the mouse can hit easily.
  */
-
-// Leathers for books without a "leather" colour (same set as the fillers)
-const LEATHER = ['#5a1a14', '#1f3a2a', '#1c2640', '#7a5230', '#3d1f33']
 
 export const REVIEWED_WIDTH = 0.24 // 24 cm: about 25 px on a laptop screen
 const PAD = 0.06 // how much bigger the invisible hit box is, on each side
@@ -28,9 +25,7 @@ const PAD = 0.06 // how much bigger the invisible hit box is, on each side
  */
 export function createReviewedBook(book: Book, height: number, depth: number) {
   const group = new THREE.Group()
-  const color =
-    book.leather ?? // ?? = "if this is missing, use what's on the right"
-    LEATHER[book.id.length % LEATHER.length] // same book = same colour every time
+  const color = leatherOf(book)
 
   const leather = new THREE.MeshStandardMaterial({ color, roughness: 0.7 })
   const spine = new THREE.MeshStandardMaterial({
