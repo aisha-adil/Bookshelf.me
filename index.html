@@ -4,60 +4,219 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Every page gets its own title, description and canonical address,
-         so Google treats it as a page of its own -->
-    <title>About Ash · The reader behind the Bookshelf</title>
     <meta
       name="description"
-      content="Who's behind the Bookshelf, what she reads, and how she rates it: six wax seals, from Don't touch it to Speechless, and what each one really means."
+      content="A candlelit library of every book Ash has read. Pull one off the shelf for an honest take and a rating pressed in wax, from Don't touch it to Speechless."
     />
-    <link rel="canonical" href="https://bookshelf-ash.vercel.app/about/" />
+    <title>Bookshelf · Ash: honest takes on every book I've read</title>
+    <link rel="canonical" href="https://bookshelf-ash.vercel.app/" />
+    <meta
+      name="google-site-verification"
+      content="-VwqakQjlTMNdBoDACgXyUx5VgXX_VwXBK3V9Ctq_5k"
+    />
+    <meta name="msvalidate.01" content="E1DF54609B22C6B5E6DA1EC1AF5D5ADC" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#14100c" />
+
+    <!-- Open Graph: the preview card on WhatsApp, LinkedIn, Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Bookshelf" />
-    <meta property="og:title" content="About · Bookshelf · Ash" />
+    <meta property="og:title" content="Bookshelf · Ash" />
     <meta
       property="og:description"
-      content="Who's behind the Bookshelf, what she reads, and how she rates it"
+      content="The books Ash has read, and what she thinks of them"
     />
-    <meta property="og:url" content="https://bookshelf-ash.vercel.app/about/" />
+    <meta property="og:url" content="https://bookshelf-ash.vercel.app/" />
     <meta
       property="og:image"
       content="https://bookshelf-ash.vercel.app/og-card.jpg"
     />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A leather book above the word Bookshelf, in a dark library with stained-glass windows"
+    />
+
+    <!-- X (Twitter) reads its own tags, then falls back to Open Graph -->
     <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body class="page">
-    <main class="about">
-      <h1>Ash</h1>
-
-      <!-- DRAFT: rewrite these two paragraphs in your own words -->
-      <section>
-        <h2>The reader</h2>
-        <p>
-          I read the dark and the old: vampires and the people who hunt them,
-          romances that should come with a warning, thrillers that keep me up,
-          and classics that earned their place. And don't forget the badass
-          female, the femme fatale, the rogue, the big gun, the one, the only,
-          the protagonist who happens to be female AND wicked.
-        </p>
-        <p>
-          This shelf is a record of every book I've finished and what I honestly
-          thought of it. No stars, no scores. Just a take and a seal. Might take
-          some time to actually remember all of them.
-        </p>
-      </section>
-
-      <section>
-        <h2>How I rate what I read</h2>
-        <!-- about.ts fills this list from the same data the cards use,
-             so the two can never disagree -->
-        <ul class="ratings" id="ratings"></ul>
-      </section>
-
-      <p class="back"><a href="/">Back to the shelves</a></p>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <!-- Visually hidden: for Google and screen readers. The room says the rest. -->
+    <main class="visually-hidden">
+      <h1>Bookshelf · Ash</h1>
+      <p>The books I've read, and what they say about me🤫</p>
+      <button id="open-list" type="button">Read the book list</button>
+      <a href="/about/">About Ash</a>
     </main>
-    <script type="module" src="/src/about.ts"></script>
+
+    <!-- Seen for a moment while the 3D room downloads -->
+    <p id="loading">Lighting the lantern…</p>
+
+    <!-- The sign that hangs over the pile of books on phones (style.css hides
+         it everywhere else). It's an SVG: a drawing made of shapes, sharp at
+         any size. Each metal colour is a CSS variable, set in style.css, so
+         the whole sign can change from brass to silver in one place. -->
+    <nav class="shop-sign" aria-label="About">
+      <a href="/about/" aria-label="About Ash">
+        <svg viewBox="0 0 220 128" aria-hidden="true">
+          <defs>
+            <!-- A gradient to fill shapes with: light at the top left -->
+            <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" style="stop-color: var(--metal-light)" />
+              <stop offset="0.45" style="stop-color: var(--metal)" />
+              <stop offset="1" style="stop-color: var(--metal-dark)" />
+            </linearGradient>
+            <!-- Old metal isn't even: cloudy noise, kept faint -->
+            <filter id="tarnish">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.04 0.09"
+                numOctaves="4"
+                seed="4"
+              />
+              <feColorMatrix
+                values="0 0 0 0 0.08  0 0 0 0 0.05  0 0 0 0 0.02  0 0 0 2.4 -1"
+              />
+              <feComposite in2="SourceGraphic" operator="in" />
+            </filter>
+            <!-- The plate's outline, used three times below -->
+            <path
+              id="plate"
+              d="M44 50 H176 Q178 60 190 62 V104 Q178 106 176 116 H44 Q42 106 30 104 V62 Q42 60 44 50 Z"
+            />
+          </defs>
+          <!-- The iron bracket: a bar with a curl at each end -->
+          <g
+            fill="none"
+            stroke="#17130f"
+            stroke-width="5"
+            stroke-linecap="round"
+          >
+            <path d="M24 14 H196" />
+            <path
+              d="M24 14 C8 14 8 32 20 31 C28 30 26 21 20 23"
+              stroke-width="3.5"
+            />
+            <path
+              d="M196 14 C212 14 212 32 200 31 C192 30 194 21 200 23"
+              stroke-width="3.5"
+            />
+            <path d="M80 -2 V14 M140 -2 V14" />
+          </g>
+          <path d="M24 12.6 H196" stroke="#5b5148" stroke-width="1" />
+          <!-- Everything that swings -->
+          <g class="swing">
+            <!-- Chains: a dashed line with round ends looks like links -->
+            <g fill="none" stroke-linecap="round">
+              <path
+                d="M62 16 V52 M158 16 V52"
+                stroke="#17130f"
+                stroke-width="6"
+                stroke-dasharray="4 6"
+              />
+              <path
+                d="M62 16 V52 M158 16 V52"
+                style="stroke: var(--metal)"
+                stroke-width="3"
+                stroke-dasharray="4 6"
+              />
+              <path
+                d="M62 21 V52 M158 21 V52"
+                style="stroke: var(--metal-dark)"
+                stroke-width="1.6"
+                stroke-dasharray="4 6"
+              />
+            </g>
+            <use
+              href="#plate"
+              fill="#0b0805"
+              transform="translate(0 3)"
+              opacity="0.6"
+            />
+            <use
+              href="#plate"
+              fill="url(#metal)"
+              style="stroke: var(--metal-dark)"
+              stroke-width="1.5"
+            />
+            <use href="#plate" filter="url(#tarnish)" opacity="0.55" />
+            <!-- An engraved line inside the edge: a dark cut, a lit lip -->
+            <path
+              d="M49 55 H171 Q174 64 185 66 V100 Q174 102 171 111 H49 Q46 102 35 100 V66 Q46 64 49 55 Z"
+              fill="none"
+              style="stroke: var(--engraved)"
+              stroke-width="1.2"
+            />
+            <g style="fill: var(--metal-light); stroke: var(--metal-dark)">
+              <circle cx="62" cy="54.5" r="3" />
+              <circle cx="158" cy="54.5" r="3" />
+            </g>
+            <!-- The words, twice: a light copy 1 lower makes them look cut in -->
+            <g text-anchor="middle">
+              <text x="110" y="92.2" style="fill: var(--metal-light)">
+                About Ash
+              </text>
+              <text x="110" y="91.4" style="fill: var(--engraved)">
+                About Ash
+              </text>
+            </g>
+          </g>
+        </svg>
+      </a>
+    </nav>
+
+    <!-- The unrolled scroll. Vite replaces the BOOK-LIST comment with every
+         book in books.json when it builds the page (see vite.config.ts).
+         roll = the paper still rolled up at each end, just for looks -->
+    <dialog id="book-list" aria-labelledby="list-title">
+      <div class="roll" aria-hidden="true"></div>
+      <div class="sheet">
+        <button class="close" type="button" aria-label="Close">×</button>
+        <div class="parchment" tabindex="-1" autofocus>
+          <h2 id="list-title">Every book I've read</h2>
+          <!-- BOOK-LIST -->
+        </div>
+      </div>
+      <div class="roll bottom" aria-hidden="true"></div>
+    </dialog>
+    <!-- A filter that makes the paper's edges uneven. feTurbulence draws
+         random cloudy noise; feDisplacementMap pushes each pixel of the
+         paper sideways by how bright the noise is there. scale = how far,
+         in pixels. style.css uses it by its id: filter: url(#worn) -->
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <filter id="worn" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.035"
+          numOctaves="4"
+          seed="7"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          scale="14"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+      <!-- The same trick for the two rolls, but gentler (a smaller scale):
+           they're thin, and the strong one would twist them out of shape -->
+      <filter id="worn-roll" x="-5%" y="-30%" width="110%" height="160%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.05"
+          numOctaves="4"
+          seed="11"
+        />
+        <feDisplacementMap
+          in="SourceGraphic"
+          scale="8"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+    </svg>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
