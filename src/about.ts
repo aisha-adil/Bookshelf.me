@@ -25,3 +25,23 @@ if (list) {
     )
     .join('')
 }
+
+/*
+ * Going back to the room fades to dark first, the same way you came in.
+ * It stays a normal link: a click with Ctrl held (new tab) is left alone,
+ * and without JavaScript it still works.
+ */
+const back = document.querySelector<HTMLAnchorElement>('.back a')
+back?.addEventListener('click', (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return
+  e.preventDefault() // don't follow the link yet
+  document.body.classList.add('leaving')
+  setTimeout(() => {
+    location.href = back.href
+  }, 600)
+})
+// If the browser's Back or Forward button shows this page again as it was
+// left, take the dark layer off
+window.addEventListener('pageshow', () =>
+  document.body.classList.remove('leaving'),
+)

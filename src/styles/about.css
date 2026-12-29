@@ -5,9 +5,37 @@
 body.page {
   display: block;
   padding: 4rem 1.5rem;
-  /* fixed = the glow stays put while the page scrolls, instead of
-     ending where the first screen ends */
-  background-attachment: fixed;
+  /* The room itself, blurred and dimmed, so you're still standing in it.
+     It's a small picture of the 3D scene, not the scene, so this page stays
+     light. Two layers: a dark tint on top (so the text reads), the picture
+     under it. fixed = it stays put while the text scrolls. */
+  background:
+    linear-gradient(rgba(20, 16, 12, 0.72), rgba(20, 16, 12, 0.86)),
+    url('/about-room.jpg') center / cover fixed;
+  /* Comes up out of the same dark the room faded into */
+  animation: arrive 0.9s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+/* The text follows a moment later, rising slightly. both = it also holds
+   the first frame while it waits, so the text doesn't flash up early. */
+.about {
+  animation: rise 0.9s 0.25s ease-out both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.page,
+  .about {
+    animation: none;
+  }
 }
 
 .about {
