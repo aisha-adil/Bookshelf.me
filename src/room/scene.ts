@@ -536,6 +536,11 @@ export function startScene(
   }
 
   let arranged = false
+  // While the book list is open the room behind it isn't redrawn (see the
+  // loop at the end). redraw = true asks for one more drawing anyway: the
+  // very first one, and after a resize, which wipes the canvas.
+  const list = document.querySelector<HTMLDialogElement>('#book-list')!
+  let redraw = true
   // How many metres of the room one screen pixel covers (stacked layout)
   let metresPerPixel = 0
   // The top of the stacked room, just above the upper case's tip
@@ -550,6 +555,7 @@ export function startScene(
     const { clientWidth: w, clientHeight: h } = canvas
     // false = set how many pixels to draw, but leave the CSS size alone
     renderer.setSize(w, h, false)
+    redraw = true
     const wasStacked = stacked
     stacked = w / h < STACK_BELOW
     // Arrange at the start, and again only when the layout really changes
@@ -683,6 +689,11 @@ export function startScene(
   // setAnimationLoop runs this function before every screen refresh
   // (usually 60 times a second). time = milliseconds since the page opened.
   renderer.setAnimationLoop((time) => {
+    // The list covers a dimmed room, so drawing it 60 times a second is work
+    // nobody sees, and it makes the list's scrolling stutter. Leave the last
+    // picture up and stop here. .open is true while a <dialog> is showing.
+    if (list.open && !redraw) return
+    redraw = false
     const t = time / 1000 // in seconds
     if (!still) {
       // flicker: two sine waves at different speeds added together, so the
