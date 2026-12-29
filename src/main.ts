@@ -4,6 +4,7 @@
 import './styles/style.css'
 import { setUpBookList, showPlainList } from './books/book-list'
 import { createCard } from './books/card'
+import { hidePile, setUpSign, showPile } from './books/pile'
 // Fontsource packages: importing them adds the font files to the site, so
 // the fonts load from our own server instead of Google's
 import '@fontsource/monsieur-la-doulaise'
@@ -39,13 +40,41 @@ const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
  *   .catch(...)   runs if anything failed: the download, or WebGL itself
  *   .finally(...) runs either way
  */
-import('./room/scene')
-  .then(({ startScene }) => {
-    startScene(canvas, showCard, openList)
-    canvas.classList.add('ready') // style.css fades the room in
-  })
-  .catch((error) => {
-    console.error('The 3D room could not start:', error)
-    showPlainList()
-  })
-  .finally(() => document.querySelector('#loading')!.remove())
+let started = false // has the room been asked for yet?
+let broken = false // could it not start?
+function showRoom() {
+  if (broken) showPlainList()
+  if (started) return // it's already there, or on its way
+  started = true
+  import('./room/scene')
+    .then(({ startScene }) => {
+      startScene(canvas, showCard, openList)
+      canvas.classList.add('ready') // style.css fades the room in
+    })
+    .catch((error) => {
+      console.error('The 3D room could not start:', error)
+      broken = true
+      // The phone may have been turned upright while it was loading
+      if (!upright.matches) showPlainList()
+    })
+    .finally(() => document.querySelector('#loading')!.remove())
+}
+
+/*
+ * Which of the two does this screen get? matchMedia checks a CSS media query
+ * from JavaScript. max-aspect-ratio: 4/5 = the width is at most 4/5 of the
+ * height, so an upright phone or tablet. 'change' fires when the answer
+ * changes, which is when someone turns their phone.
+ */
+const upright = window.matchMedia('(max-aspect-ratio: 4/5)')
+function choose() {
+  if (upright.matches) {
+    showPile()
+  } else {
+    hidePile()
+    showRoom()
+  }
+}
+setUpSign()
+upright.addEventListener('change', choose)
+choose()
