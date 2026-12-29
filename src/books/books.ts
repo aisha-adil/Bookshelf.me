@@ -73,8 +73,17 @@ export function createReviewedBook(book: Book, height: number, depth: number) {
   group.add(hitBox)
 
   // userData is a free "notes" object Three.js gives every object.
-  // We keep what picking.ts needs to find and move this book.
-  group.userData = { book, mesh, hitBox, slide: 0 }
+  // We keep what picking.ts needs to find and move this book, and its size,
+  // which opening.ts needs to build a double of it.
+  group.userData = {
+    book,
+    mesh,
+    hitBox,
+    slide: 0,
+    width: REVIEWED_WIDTH,
+    height,
+    depth,
+  }
   hitBox.userData.group = group // so a hit on the box leads back to its book
   return group
 }

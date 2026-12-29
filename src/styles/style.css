@@ -108,8 +108,10 @@ dialog.review {
 }
 /* ::backdrop = the dim layer the browser puts behind an open modal */
 dialog.review::backdrop {
-  background: rgba(8, 6, 4, 0.6);
-  animation: fade 0.4s ease-out;
+  background: rgba(8, 6, 4, 0.45);
+  /* Blurs everything behind the card, so only the card is in focus */
+  backdrop-filter: blur(7px);
+  animation: fade 0.6s ease-out;
 }
 
 /* The card: long, narrow, old paper. flex + column stacks its parts top to
@@ -167,6 +169,26 @@ dialog.review::backdrop {
   }
   to {
     transform: none;
+    opacity: 1;
+  }
+}
+/* Out of an open book: it starts the size of a page, lying in the book, and
+   rises towards you. perspective() makes rotateX look 3D: it's how far away
+   your eye is. The smaller, the stronger the effect. */
+.review.from-pages .card {
+  animation: rise 0.9s cubic-bezier(0.25, 0.7, 0.3, 1) both;
+}
+@keyframes rise {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) perspective(900px)
+      rotateX(28deg) scale(0.42);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: perspective(900px) rotateX(0) scale(1);
     opacity: 1;
   }
 }
@@ -496,44 +518,64 @@ html:has(.page.leaving)::after {
   background: rgba(8, 6, 4, 0.6);
 }
 
-/* The paper still rolled up at each end. The gradient runs top to bottom,
-   dark-light-dark, which the eye reads as a round tube. */
+/* The paper still rolled up at each end. It's the same sheet, so it has the
+   same colour and nearly the same width as the paper between the rolls, and
+   the same torn edges. The .roll itself is only a box: its two extra boxes,
+   ::before and ::after, are what you see. */
 .roll {
   position: relative;
   z-index: 1; /* in front of the sheet */
   height: var(--roll);
-  margin: 0 -16px; /* negative margin = wider than the sheet */
-  border-radius: 7px / 50%;
-  background: linear-gradient(
-    #6e4c24,
-    #c9a96e 22%,
-    #ecd8a8 42%,
-    #c9a96e 66%,
-    #5a3c1a
-  );
-  box-shadow: 0 7px 12px rgba(0, 0, 0, 0.5);
+  margin: 0 -5px; /* negative margin = a little wider than the sheet */
 }
-/* The two ends of each roll: ovals with rings, like paper seen end-on.
-   ::before and ::after are two extra boxes CSS gives every element. */
 .roll::before,
 .roll::after {
   content: '';
   position: absolute;
-  top: 0;
-  left: -7px;
-  width: 15px;
-  height: 100%;
-  border-radius: 50%;
-  background: repeating-radial-gradient(
-    ellipse closest-side,
-    #7a5428 0 10%,
-    #d8bc84 14% 26%
-  );
-  box-shadow: 0 0 0 1px #5a3c1a;
+  filter: url(#worn-roll);
+  will-change: transform; /* keep it as a finished picture, like the sheet */
 }
+/* The outside of the roll. Backgrounds stack, first on top: burnt ends, an
+   age stain, the loose edge of the paper (a thin dark line with a light one
+   under it), then the shading. Paper is dull, so the light part is wide and
+   soft; a thin bright line is what made it look like metal. */
+.roll::before {
+  inset: 0;
+  border-radius: 3px / 45%;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(74, 44, 14, 0.75),
+      transparent 7% 93%,
+      rgba(74, 44, 14, 0.75)
+    ),
+    radial-gradient(
+      ellipse at 68% 40%,
+      rgba(122, 78, 30, 0.3),
+      transparent 26%
+    ),
+    linear-gradient(
+      transparent 70%,
+      rgba(70, 42, 14, 0.55) 71% 74%,
+      rgba(240, 222, 180, 0.35) 76%,
+      transparent 80%
+    ),
+    linear-gradient(#8d6c3e, #cdb27d 24%, #d9c08d 45%, #b9995f 70%, #6b4a22);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
+}
+/* The inner turns of the roll, peeping out at both ends: a thinner, darker
+   roll behind the first one (z-index: -1) that sticks out a bit further. */
 .roll::after {
-  left: auto;
-  right: -7px;
+  z-index: -1;
+  inset: 7px -6px 8px;
+  border-radius: 3px / 45%;
+  background: linear-gradient(
+    #4e3416,
+    #94713f 25%,
+    #5a3d1b 42%,
+    #8a6838 60%,
+    #3c260e
+  );
 }
 
 .sheet {
