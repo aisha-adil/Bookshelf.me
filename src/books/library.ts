@@ -39,6 +39,16 @@ for (const book of books) {
     )
 }
 
+// Leathers for books without a "leather" colour (same set as the fillers)
+const LEATHER = ['#5a1a14', '#1f3a2a', '#1c2640', '#7a5230', '#3d1f33']
+
+/** A book's leather colour, the same one on the shelf and in the pile. */
+export function leatherOf(book: Book) {
+  // ?? = "if this is missing, use what's on the right". The length of the id
+  // never changes, so the same book gets the same colour every time.
+  return book.leather ?? LEATHER[book.id.length % LEATHER.length]
+}
+
 /**
  * Has this book got a real take yet? Empty takes and the "Sample entry"
  * placeholders don't count. The list and the Google data use this, so an

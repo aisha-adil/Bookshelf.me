@@ -54,6 +54,119 @@
     <!-- Seen for a moment while the 3D room downloads -->
     <p id="loading">Lighting the lantern…</p>
 
+    <!-- The sign that hangs over the pile of books on phones (style.css hides
+         it everywhere else). It's an SVG: a drawing made of shapes, sharp at
+         any size. Each metal colour is a CSS variable, set in style.css, so
+         the whole sign can change from brass to silver in one place. -->
+    <nav class="shop-sign" aria-label="About">
+      <a href="/about/" aria-label="About Ash">
+        <svg viewBox="0 0 220 128" aria-hidden="true">
+          <defs>
+            <!-- A gradient to fill shapes with: light at the top left -->
+            <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" style="stop-color: var(--metal-light)" />
+              <stop offset="0.45" style="stop-color: var(--metal)" />
+              <stop offset="1" style="stop-color: var(--metal-dark)" />
+            </linearGradient>
+            <!-- Old metal isn't even: cloudy noise, kept faint -->
+            <filter id="tarnish">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.04 0.09"
+                numOctaves="4"
+                seed="4"
+              />
+              <feColorMatrix
+                values="0 0 0 0 0.08  0 0 0 0 0.05  0 0 0 0 0.02  0 0 0 2.4 -1"
+              />
+              <feComposite in2="SourceGraphic" operator="in" />
+            </filter>
+            <!-- The plate's outline, used three times below -->
+            <path
+              id="plate"
+              d="M44 50 H176 Q178 60 190 62 V104 Q178 106 176 116 H44 Q42 106 30 104 V62 Q42 60 44 50 Z"
+            />
+          </defs>
+          <!-- The iron bracket: a bar with a curl at each end -->
+          <g
+            fill="none"
+            stroke="#17130f"
+            stroke-width="5"
+            stroke-linecap="round"
+          >
+            <path d="M24 14 H196" />
+            <path
+              d="M24 14 C8 14 8 32 20 31 C28 30 26 21 20 23"
+              stroke-width="3.5"
+            />
+            <path
+              d="M196 14 C212 14 212 32 200 31 C192 30 194 21 200 23"
+              stroke-width="3.5"
+            />
+            <path d="M80 -2 V14 M140 -2 V14" />
+          </g>
+          <path d="M24 12.6 H196" stroke="#5b5148" stroke-width="1" />
+          <!-- Everything that swings -->
+          <g class="swing">
+            <!-- Chains: a dashed line with round ends looks like links -->
+            <g fill="none" stroke-linecap="round">
+              <path
+                d="M62 16 V52 M158 16 V52"
+                stroke="#17130f"
+                stroke-width="6"
+                stroke-dasharray="4 6"
+              />
+              <path
+                d="M62 16 V52 M158 16 V52"
+                style="stroke: var(--metal)"
+                stroke-width="3"
+                stroke-dasharray="4 6"
+              />
+              <path
+                d="M62 21 V52 M158 21 V52"
+                style="stroke: var(--metal-dark)"
+                stroke-width="1.6"
+                stroke-dasharray="4 6"
+              />
+            </g>
+            <use
+              href="#plate"
+              fill="#0b0805"
+              transform="translate(0 3)"
+              opacity="0.6"
+            />
+            <use
+              href="#plate"
+              fill="url(#metal)"
+              style="stroke: var(--metal-dark)"
+              stroke-width="1.5"
+            />
+            <use href="#plate" filter="url(#tarnish)" opacity="0.55" />
+            <!-- An engraved line inside the edge: a dark cut, a lit lip -->
+            <path
+              d="M49 55 H171 Q174 64 185 66 V100 Q174 102 171 111 H49 Q46 102 35 100 V66 Q46 64 49 55 Z"
+              fill="none"
+              style="stroke: var(--engraved)"
+              stroke-width="1.2"
+            />
+            <g style="fill: var(--metal-light); stroke: var(--metal-dark)">
+              <circle cx="62" cy="54.5" r="3" />
+              <circle cx="158" cy="54.5" r="3" />
+            </g>
+            <!-- The words, twice: a light copy 1 lower makes them look cut in -->
+            <g text-anchor="middle">
+              <text x="110" y="92.2" style="fill: var(--metal-light)">
+                About Ash
+              </text>
+              <text x="110" y="91.4" style="fill: var(--engraved)">
+                About Ash
+              </text>
+            </g>
+          </g>
+        </svg>
+      </a>
+    </nav>
+
     <!-- The unrolled scroll. Vite replaces the BOOK-LIST comment with every
          book in books.json when it builds the page (see vite.config.ts).
          roll = the paper still rolled up at each end, just for looks -->

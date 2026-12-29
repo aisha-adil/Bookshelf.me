@@ -176,9 +176,9 @@ dialog.review::backdrop {
    rises towards you. perspective() makes rotateX look 3D: it's how far away
    your eye is. The smaller, the stronger the effect. */
 .review.from-pages .card {
-  animation: rise 0.9s cubic-bezier(0.25, 0.7, 0.3, 1) both;
+  animation: from-pages 0.9s cubic-bezier(0.25, 0.7, 0.3, 1) both;
 }
-@keyframes rise {
+@keyframes from-pages {
   from {
     transform: translate(var(--from-x), var(--from-y)) perspective(900px)
       rotateX(28deg) scale(0.42);
@@ -758,6 +758,248 @@ html:has(.page.leaving)::after {
     animation: none;
   }
   #scene {
+    transition: none;
+  }
+}
+
+/* ---------- The pile (upright phones) ---------- */
+
+/* main.ts puts .pile on <body>. Same list as the scroll, drawn as books. */
+.shop-sign {
+  display: none; /* only the pile has the sign */
+}
+.pile {
+  display: block;
+  padding: 0 0 3rem;
+}
+.pile #scene,
+.pile #loading,
+.pile main button,
+.pile #book-list :is(.roll, .close) {
+  display: none;
+}
+/* The blurred room behind everything. On its own fixed layer, because phones
+   are bad at background-attachment: fixed. inset: 0 = fill the window. */
+.pile::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  background:
+    linear-gradient(rgba(12, 9, 8, 0.32), rgba(12, 9, 8, 0.5)),
+    url('/about-room.jpg') 50% / cover;
+}
+
+/* The sign stays put while the pile scrolls under it. --metal and friends
+   are its colours: change these four and the whole sign changes. */
+.shop-sign {
+  --metal-light: #d9b679;
+  --metal: #9a7437;
+  --metal-dark: #4d3614;
+  --engraved: #24170a;
+}
+.pile .shop-sign {
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: block;
+  height: 150px;
+  /* Books fade into the dark before they reach the sign */
+  background: linear-gradient(#0d0a09 55%, transparent);
+  pointer-events: none; /* taps go through the fade to the books... */
+}
+.shop-sign a {
+  display: block;
+  width: 212px;
+  margin: 0 auto;
+  pointer-events: auto; /* ...but not through the sign */
+  outline-offset: -4px;
+}
+.shop-sign svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.shop-sign text {
+  font:
+    27px 'IM Fell English',
+    Georgia,
+    serif;
+}
+/* Swings when the page opens, a little less each time. The origin is the
+   point it turns around: the middle of the iron bar. */
+.shop-sign .swing {
+  transform-origin: 110px 14px;
+  animation: swing 4s 0.3s ease-in-out both;
+}
+@keyframes swing {
+  0% {
+    transform: rotate(4deg);
+  }
+  18% {
+    transform: rotate(-3deg);
+  }
+  36% {
+    transform: rotate(2deg);
+  }
+  54% {
+    transform: rotate(-1.3deg);
+  }
+  72% {
+    transform: rotate(0.7deg);
+  }
+  88% {
+    transform: rotate(-0.3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* The sign has no camera move to wait for */
+html:has(.pile.leaving)::after {
+  transition-delay: 0s;
+}
+
+/* Undo the scroll: no parchment, no unrolling, and the page scrolls */
+.pile #book-list {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  padding: 150px 20px 0;
+  color: var(--paper);
+}
+.pile .sheet,
+.pile .parchment {
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  clip-path: none;
+  will-change: auto;
+  animation: none;
+}
+.pile .sheet::before {
+  display: none;
+}
+/* The parchment has autofocus (for the pop-up), and a browser scrolls to what
+   it focuses. This tells it to stop 12rem above, which is the page's top. */
+.pile .parchment {
+  scroll-margin-top: 12rem;
+}
+/* Category names: gold, with a thin line running out on each side.
+   flex: 1 makes both lines share the space the name leaves. */
+.pile #book-list h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 2.2rem 0 0.9rem;
+  padding: 0;
+  border: 0;
+  color: #d8b67c;
+}
+.pile #book-list h3::before,
+.pile #book-list h3::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: currentColor; /* the same colour as the text */
+  opacity: 0.4;
+}
+/* The wooden shelf each group lies on */
+.pile #book-list ul::after {
+  content: '';
+  display: block;
+  height: 15px;
+  margin: 0 -8px;
+  border-radius: 2px;
+  background: linear-gradient(#7a5c48, #4a352b 14%, #33241e 70%, #1a120e);
+  box-shadow: 0 10px 16px rgba(0, 0, 0, 0.6);
+}
+.pile #book-list li {
+  width: var(--wide);
+  margin: 0 auto;
+  padding: 0;
+  transform: translateX(var(--shift));
+  transition: transform 0.3s ease-out;
+}
+/* Tapped: slides out of the pile towards you */
+.pile #book-list li.out {
+  position: relative;
+  z-index: 1; /* in front of its neighbours */
+  transform: translateX(22px) scale(1.05);
+}
+/* One book, lying flat with its spine to you. The backgrounds stack, first on
+   top: leather grain, light from above and shade below (which makes it look
+   round), a pair of gold lines at each end, then the leather colour. */
+.pile #book-list li button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: var(--thick);
+  padding: 7px 15%;
+  border-radius: 10px / 50%; /* the ends bulge: 10px across, half its height */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(
+      rgba(255, 235, 200, 0.05),
+      rgba(255, 235, 200, 0.3) 20%,
+      rgba(255, 235, 200, 0.06) 45%,
+      rgba(0, 0, 0, 0.3) 78%,
+      rgba(0, 0, 0, 0.7)
+    ),
+    linear-gradient(
+      90deg,
+      transparent 6%,
+      #c9a36a 6% 7%,
+      transparent 7% 8.2%,
+      #c9a36a 8.2% 8.6%,
+      transparent 8.6% 91.4%,
+      #c9a36a 91.4% 91.8%,
+      transparent 91.8% 93%,
+      #c9a36a 93% 94%,
+      transparent 94%
+    ),
+    var(--leather);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.45),
+    0 4px 6px rgba(0, 0, 0, 0.5);
+  color: #e2c288;
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent; /* no grey flash on a tap */
+}
+/* The label: a darker panel with a gold edge */
+.pile #book-list li button span {
+  min-width: 78%;
+  padding: 3px 10px 4px;
+  border: 1px solid rgba(201, 163, 106, 0.75);
+  border-radius: 2px;
+  background: rgba(10, 6, 4, 0.38);
+  font-size: 1.08rem;
+  line-height: 1.15;
+  text-shadow: 0 1px 2px #000;
+  text-wrap: balance; /* two lines of about the same length */
+}
+.pile #book-list li button:focus-visible {
+  outline: 2px solid #e2c288;
+  outline-offset: 2px;
+}
+/* The rest is on the card. Still in the page for Google and screen readers. */
+.pile #book-list li p {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-sign .swing {
+    animation: none;
+  }
+  .pile #book-list li {
     transition: none;
   }
 }
