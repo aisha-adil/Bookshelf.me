@@ -112,8 +112,12 @@ dialog.review::backdrop {
   animation: fade 0.4s ease-out;
 }
 
-/* The card: long, narrow, off-white. flex + column stacks its parts
-   top to bottom; the take (flex: 1) stretches to fill spare height. */
+/* The card: long, narrow, old paper. flex + column stacks its parts top to
+   bottom; the take (flex: 1) stretches to fill spare height.
+   The backgrounds stack, first on top: brown creeping in from the edges,
+   three faint stains, then the bone colour itself. rgba's last number is how
+   strong each one is (0 = see-through, 1 = solid): raise them for an older
+   card, lower them for a cleaner one. */
 .review .card {
   position: relative;
   display: flex;
@@ -122,13 +126,30 @@ dialog.review::backdrop {
   max-height: 92vh;
   padding: 30px 30px 0;
   border-radius: 3px;
-  background: #f8f6f1;
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 55%,
+      rgba(120, 80, 36, 0.32) 100%
+    ),
+    radial-gradient(circle at 84% 12%, rgba(130, 88, 40, 0.2), transparent 24%),
+    radial-gradient(
+      circle at 12% 46%,
+      rgba(130, 88, 40, 0.14),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 70% 66%,
+      rgba(130, 88, 40, 0.12),
+      transparent 26%
+    ),
+    #eadfc8;
   color: #2a2620;
   text-align: center;
   /* three shadows: a light inner edge, the card's thickness, the drop */
   box-shadow:
-    0 1px 0 #fff inset,
-    0 3px 0 #d8d2c4,
+    0 1px 0 #f6eedc inset,
+    0 3px 0 #bfae8c,
     0 20px 50px rgba(0, 0, 0, 0.7);
   overflow: hidden;
   outline: none; /* it gets focus on open (see card.ts); no ring needed */
@@ -163,7 +184,7 @@ dialog.review::backdrop {
   height: 32px;
   border: 0;
   background: none;
-  color: #6a6255;
+  color: #54493a;
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
@@ -177,7 +198,7 @@ dialog.review::backdrop {
 }
 .review .meta {
   margin: 8px 0 0;
-  color: #6a6255;
+  color: #54493a;
   font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -186,12 +207,12 @@ dialog.review::backdrop {
   margin: 6px 0 10px;
   padding-bottom: 10px;
   border-bottom: 1px solid #2a2620;
-  color: #8a8172;
+  color: #7a6a50;
   letter-spacing: 0.2em;
 }
 
 /* Your take: handwriting in blue ink on ruled lines. The lines are a
-   repeating gradient: see-through for 29px, then a 1px grey line, every
+   repeating gradient: see-through for 29px, then a 1px brown line, every
    30px, matching the 30px line height so words sit on the lines. */
 .review .take {
   flex: 1;
@@ -203,7 +224,7 @@ dialog.review::backdrop {
   font:
     15px/30px 'Homemade Apple',
     cursive;
-  background: repeating-linear-gradient(transparent 0 29px, #b9b2a3 29px 30px);
+  background: repeating-linear-gradient(transparent 0 29px, #b3a27f 29px 30px);
   background-attachment: local; /* lines scroll with the text */
 }
 
@@ -519,6 +540,9 @@ html:has(.page.leaving)::after {
   position: relative;
   height: var(--sheet);
   margin: -6px 0; /* tucks the sheet's ends behind the rolls */
+  /* Cuts off anything outside the sheet's own box, but lets the ragged side
+     edges stick out by up to 20px. The unrolling below relies on it. */
+  clip-path: inset(0 -20px);
   animation: unroll 0.9s ease-in-out;
 }
 /* The paper itself, on its own layer behind the text, so the worn-edge
@@ -552,6 +576,10 @@ html:has(.page.leaving)::after {
     ),
     #dcc594;
   filter: url(#worn);
+  /* The filter is slow to work out. will-change: transform tells the browser
+     to keep this layer as a finished picture on the graphics card, so it's
+     worked out once instead of again while you scroll. */
+  will-change: transform;
 }
 /* The part that scrolls: the text only. The paper stays still. */
 .parchment {
@@ -560,28 +588,37 @@ html:has(.page.leaving)::after {
   padding: 2.25rem clamp(2rem, 9vw, 2.75rem); /* min, ideal, max */
   overflow-y: auto;
   overscroll-behavior: contain; /* at the end, don't scroll the room behind */
+  /* Same idea for the text: it becomes a picture the graphics card slides up
+     and down, instead of words redrawn at every step of the scroll. */
+  will-change: transform;
   scrollbar-width: thin;
   scrollbar-color: #8a6434 transparent; /* the handle, then its track */
   outline: none;
   text-align: left;
 }
-/* Unrolling: clip-path uncovers the sheet from the top down while the
-   bottom roll starts up against the top one and moves down with it. Same
-   time and same easing, so the two stay together. */
+/* Unrolling. The sheet starts a full sheet-height too high and slides down.
+   Everything on it starts the same distance too low and slides up, so the
+   two cancel out: the paper and words stand still, and only the sheet's
+   cut-off edge travels down, uncovering them. The bottom roll follows that
+   edge: same distance, same time, same easing.
+   Why not just animate the cut-off edge? The browser would redraw the paper
+   for every frame. Sliding (transform) is work the graphics card does. */
+.sheet::before,
+.parchment,
+#book-list .close {
+  animation: hold-still 0.9s ease-in-out;
+}
 .roll.bottom {
-  animation: roll-down 0.9s ease-in-out;
+  animation: unroll 0.9s ease-in-out;
 }
 @keyframes unroll {
   from {
-    clip-path: inset(0 -20px 100%);
-  }
-  to {
-    clip-path: inset(0 -20px 0);
+    transform: translateY(calc(-1 * var(--sheet)));
   }
 }
-@keyframes roll-down {
+@keyframes hold-still {
   from {
-    transform: translateY(calc(-1 * var(--sheet)));
+    transform: translateY(var(--sheet));
   }
 }
 #book-list .close {
@@ -666,11 +703,15 @@ html:has(.page.leaving)::after {
 }
 .no-scene .sheet,
 .no-scene .parchment {
+  will-change: auto;
   height: auto; /* as long as the list, and the page scrolls instead */
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sheet,
+  .sheet::before,
+  .parchment,
+  #book-list .close,
   .roll.bottom {
     animation: none;
   }
