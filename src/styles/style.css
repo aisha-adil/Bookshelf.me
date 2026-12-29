@@ -421,6 +421,39 @@ main a {
   }
 }
 
+/* ---------- Moving between the room and the About page ---------- */
+
+/* A dark layer over everything, normally see-through. Adding .leaving to
+   <body> (scene.ts and about.ts do it) fades it in before the page changes.
+   html::after, because body::after is already the dark corners. */
+html {
+  background: var(--bg); /* so there's never a white flash between pages */
+}
+html::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none; /* clicks pass through it */
+  transition: opacity 0.6s ease-in;
+}
+/* :has(.leaving) = "an html element that contains something .leaving" */
+html:has(.leaving)::after {
+  opacity: 1;
+  transition-delay: 0.6s; /* let the camera get going first */
+}
+/* The About page and reduced motion have no camera move to wait for */
+html:has(.page.leaving)::after {
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.leaving)::after {
+    transition: opacity 0.25s;
+  }
+}
+
 /* ---------- The book list (the unrolled scroll) ---------- */
 
 /* --roll and --sheet are our own variables, so the sizes are set once and

@@ -184,14 +184,6 @@ function createPillar(height: number, topY: number) {
     silver,
   ])
   plaque.position.set(0, 0.13, front + 0.06)
-  // Clicking the plaque opens the About page (picking.ts reads these).
-  // Setting location.href sends the browser to that address, like a link.
-  plaque.userData = {
-    label: 'About Ash',
-    run: () => {
-      location.href = '/about/'
-    },
-  }
   pillar.add(plaque)
 
   return {
@@ -609,6 +601,47 @@ export function startScene(
   // out instead of gliding. Hover and click still work.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+  /*
+   * LEAVING FOR THE ABOUT PAGE
+   * Clicking the plaque doesn't jump there. The camera glides down to the
+   * plaque while the lantern dims and the screen goes dark, and only then
+   * does the browser change page. The About page starts from the same dark
+   * (see about.css), so the two feel like one movement.
+   */
+  const LEAVE_TIME = 1300 // how long the glide takes, in milliseconds
+  // When the plaque was clicked, or null = not leaving
+  let leftAt: number | null = null
+  const leaveFrom = new THREE.Vector3() // where the camera was at that moment
+  const plaqueAt = new THREE.Vector3() // where the plaque is in the room
+
+  function leave() {
+    if (leftAt !== null) return // already going: ignore a second click
+    leftAt = performance.now() // the time now, on the same clock as the loop's
+    leaveFrom.copy(camera.position)
+    plaque.getWorldPosition(plaqueAt)
+    // style.css fades a dark layer in over the room
+    document.body.classList.add('leaving')
+    // setTimeout runs a function once, after this many milliseconds.
+    // Setting location.href sends the browser to that address, like a link.
+    setTimeout(
+      () => {
+        location.href = '/about/'
+      },
+      still ? 300 : LEAVE_TIME,
+    )
+  }
+  plaque.userData = { label: 'About Ash', run: leave }
+
+  // The browser's Back button can bring this page back exactly as it was
+  // left: dark, with the camera at the plaque. pageshow fires every time the
+  // page appears, so undo it here.
+  window.addEventListener('pageshow', () => {
+    if (leftAt === null) return
+    leftAt = null
+    document.body.classList.remove('leaving')
+    resize() // puts the camera back in its place
+  })
+
   // Clicking a book opens its review card, flying out from the book.
   const picking = enableBookPicking(
     canvas,
@@ -661,7 +694,27 @@ export function startScene(
     }
     // Easing: each frame, move 5% of the remaining way towards the target.
     // Fast when far, slowing as it arrives, so the drift feels smooth.
-    if (stacked) {
+    if (leftAt !== null && !still) {
+      // p goes from 0 to 1 over the glide. THREE.MathUtils.smoothstep makes
+      // it start and stop gently instead of at one flat speed.
+      const p = THREE.MathUtils.smoothstep(time - leftAt, 0, LEAVE_TIME)
+      // lerp(a, b, p) = the point p of the way from a to b. The camera ends
+      // 1.6 in front of the plaque.
+      camera.position.set(
+        THREE.MathUtils.lerp(leaveFrom.x, plaqueAt.x, p),
+        THREE.MathUtils.lerp(leaveFrom.y, plaqueAt.y + 0.1, p),
+        THREE.MathUtils.lerp(leaveFrom.z, plaqueAt.z + 1.6, p),
+      )
+      // Turn from looking straight ahead to looking at the plaque
+      camera.lookAt(
+        plaqueAt.x,
+        THREE.MathUtils.lerp(leaveFrom.y, plaqueAt.y, p),
+        THREE.MathUtils.lerp(0, plaqueAt.z, p),
+      )
+      // The lanterns burn down to a fifth, so the plaque is the last thing lit
+      for (const l of [light, ...(tall?.lights ?? [])])
+        l.intensity *= 1 - 0.8 * p
+    } else if (stacked) {
       // No drift here: the camera follows your finger exactly
       camera.position.y = scrolledTo()
       camera.lookAt(0, camera.position.y, 0)
