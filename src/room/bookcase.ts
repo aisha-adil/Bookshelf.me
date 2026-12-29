@@ -281,13 +281,15 @@ function fillShelf(
   let x = left // where the next book starts ("let" because it changes)
   // stop a random distance short of the end, so shelves aren't all full
   const stopAt = right - between(0, 0.5)
-  // Where each reviewed book should start. With 2 books on a shelf they
-  // go at 1/3 and 2/3 of the way along; with 1, in the middle.
+  // Where each reviewed book should start. Cut the shelf into equal parts,
+  // one per reviewed book, and put each book somewhere in the middle half of
+  // its part. Always the exact middle would line them up in a column when
+  // there's only one on every shelf, which no real bookcase does.
   // .map() makes a new array by running the function on every item;
   // (_, i) means "ignore the item itself, I only need its position i".
   const span = right - left - REVIEWED_WIDTH
   const targets = reviewed.map(
-    (_, i) => left + (span * (i + 1)) / (reviewed.length + 1),
+    (_, i) => left + (span * (i + between(0.25, 0.75))) / reviewed.length,
   )
   let next = 0 // which reviewed book comes next
   while (true) {
