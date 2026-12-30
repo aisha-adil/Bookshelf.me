@@ -25,7 +25,7 @@
   "dependencies": {
     "@fontsource/homemade-apple": "^6.0.0",
     "@fontsource/im-fell-english": "^5.3.1",
-    "@fontsource/monsieur-la-doulaise": "^5.3.1",
+    "@fontsource/monsieur-la-doulaise": "^6.0.0",
     "three": "^0.187.0"
   }
 }
